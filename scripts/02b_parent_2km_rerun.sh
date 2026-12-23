@@ -10,6 +10,10 @@
 #
 # If the original folder is gone, this builds an equivalent case with the current code (needs ini, bry, frc and tide files):
 #
+# KNOWN from the original case folder (Work/EastCoast2km): bry_tides=.false., pot_tides=.true., 10 constituents, no rivers,
+#   edge tuning on (ub_tune), no edge data saved, restart files every 10 days (2, 12, 22 May; 1, 11 June). If one survives,
+#   the rerun can start there instead of 22 April.
+#
 # TIDES: read "bry_tides" in the original tides.opt. If it is .true., or if you rebuild the edges from GLORYS or daily fields,
 #   set TIDES_AT_2KM_EDGE=yes: otherwise no tide enters any grid. If the 6 km edge file is hourly and already tidal, leave it empty.
 # RIVERS: read river_source in the original river_frc.opt. If the original run had rivers, set RIVERS_2KM=yes and supply that file.

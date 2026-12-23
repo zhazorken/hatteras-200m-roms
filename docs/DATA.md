@@ -12,7 +12,6 @@
 | The 2 km case folder and `.in` file | 2 km rerun | Expanse. The `.in` file lists the exact input names |
 | CONUS404 | nest winds | streamed by step 3 (`pip install xarray zarr fsspec aiohttp`) |
 | TPXO9 | tidal potential on the nests (optional) | needs registration at tpxo.net, then `tools/prep/make_forcing.py tides` |
-| 2 km river file | 2 km rerun, if the original run had rivers (its surface salinity in Chesapeake Bay is 1 to 3) | Expanse |
 
 **If the 6 km edge file is gone,** `make_forcing.py bry` builds 2 km edges from GLORYS instead. The result is no longer nested in the 6 km run. GLORYS has no tides, so also set `TIDES_AT_2KM_EDGE=yes` for script 02b, or no tide enters any grid.
 The rebuilt 2 km case is not identical to the original, which also had edge tuning (`UB_TUNING`) on.
@@ -23,3 +22,10 @@ The rebuilt 2 km case is not identical to the original, which also had edge tuni
 Start 22 April 2018. 28,800 steps of 180 s (60 days), 80 fast steps, 512 processes.
 Levels: N 100, theta_s 6, theta_b 6, hc 250. Open edges: east, north, south. v_sponge 200, ubind 0.2, bottom roughness 2 cm.
 Switches: KURO, DIAGNOSTICS, TIDES, BULK_FRC, SPONGE_TUNE, SEA_ICE_NOFLUX, ADV_ISONEUTRAL. ROMS version 7b470a48.
+
+## Where the 2 km files were on Expanse (notes of July 8, 2025; not checked since)
+- Inputs: `/expanse/lustre/projects/cla342/pdamien/eastcoast`: `eastcoast_ini20180422.nc`, `eastcoast_bry.20180422.nc`, `.20180501`, `.20180601` (monthly after that), `eastcoast_frc.201804.nc` to `.201806.nc`, `eastcoast_grid.nc`
+- Case folder: `/home/kenzhao/ucla-roms/Work/eastcoast`, made from `/home/pdamien/ucla-roms/Work/KUROSHIO2km`
+- A copy of the case options is in the `roms-eastcoast` repository, `Work/EastCoast2km`
+
+The original run had tidal potential but no tides added at the edges, and no rivers. The grid with `river_flux` in it (`ucla-roms-main/Work/eastcoast`) is a different version: its coast and depths do not match the run. Use the one in `roms-tools-python`, whose coast matches the output exactly.
