@@ -24,6 +24,7 @@ def main():
     g=op(c['grid']); 
     if g is None: return done(bad,warn)
     R=(M+2,L+2); size(g,c['grid'],'h',R); h=np.asarray(g['h'][:],float); m=np.asarray(g['mask_rho'][:])>0; pm=np.asarray(g['pm'][:]); pn=np.asarray(g['pn'][:])
+    if 'spherical' not in g.variables: E('grid: no variable "spherical", which ROMS needs')
     if not np.isfinite(h).all() or h.min()<=0: E('grid: depth must be positive everywhere')
     if abs(np.asarray(g['angle'][:])).max()>6.5: E('grid: angle looks like degrees, radians needed')
     r=max((abs(np.diff(h,axis=a))/(h.take(range(1,h.shape[a]),a)+h.take(range(h.shape[a]-1),a)))[(m.take(range(1,h.shape[a]),a)&m.take(range(h.shape[a]-1),a))].max() for a in(0,1))

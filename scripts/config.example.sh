@@ -9,11 +9,12 @@ START=2018-05-01                # must be on or after 22 April 2018 (start of th
 DAYS=6                          # length of the 600 m run
 SPINUP_DAYS=1                   # days the 600 m run goes before the 200 m run starts
 # --- your existing files ---
-GRID_2KM=$WORK/input/eastcoast_grid.nc
-GRID_600=$WORK/input/hatteras_grd.nc            # only its point positions are used
+IN2KM=/expanse/lustre/projects/cla342/pdamien/eastcoast     # inputs of the 2 km run, seen there on 22 December 2026
+GRID_2KM=$IN2KM/eastcoast_grid.nc               # not the 126 MB one in ucla-roms/Work/eastcoast: its coast and depths differ from the run
+GRID_600=$IN2KM/hatteras_grd.nc            # only its point positions are used
 SRTM15=$WORK/input/SRTM15_V2.7.nc               # leave empty for provisional depths
 FILES_2KM="$WORK/input/eastcoast_avg.201805*.nc"    # joined 3-D 2 km output (his or avg) that starts on or before START
-EXT_2KM=                        # 600 m edge data from the 2 km rerun, e.g. "$WORK/2km/out/*_ext.*.nc". Empty = use daily fields
+EXT_2KM=                        # rerun = edges and start from the 2 km rerun (script 02c). Empty = daily fields in FILES_2KM (tests only)
 TIDE_600=                       # tide files (docs/DATA.md); empty = no tidal potential
 TIDE_200=
 WINDS=conus404                  # conus404 | era5

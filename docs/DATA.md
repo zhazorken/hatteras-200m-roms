@@ -23,9 +23,13 @@ Start 22 April 2018. 28,800 steps of 180 s (60 days), 80 fast steps, 512 process
 Levels: N 100, theta_s 6, theta_b 6, hc 250. Open edges: east, north, south. v_sponge 200, ubind 0.2, bottom roughness 2 cm.
 Switches: KURO, DIAGNOSTICS, TIDES, BULK_FRC, SPONGE_TUNE, SEA_ICE_NOFLUX, ADV_ISONEUTRAL. ROMS version 7b470a48.
 
-## Where the 2 km files were on Expanse (notes of July 8, 2025; not checked since)
+## Where the 2 km files are on Expanse (listed on 22 December 2026)
 - Inputs: `/expanse/lustre/projects/cla342/pdamien/eastcoast`: `eastcoast_ini20180422.nc`, `eastcoast_bry.20180422.nc`, `.20180501`, `.20180601` (monthly after that), `eastcoast_frc.201804.nc` to `.201806.nc`, `eastcoast_grid.nc`
+- The same folder has `32x16/` (inputs already split for 512 processes), `eastcoast_tidestpxo9.nc` and `hatteras_grd.nc`
+- The May edge file is 14 GB, which fits a record about every 30 minutes, so it should already hold the tides. Confirm with `ncdump -h`
 - Case folder: `/home/kenzhao/ucla-roms/Work/eastcoast`, made from `/home/pdamien/ucla-roms/Work/KUROSHIO2km`
-- A copy of the case options is in the `roms-eastcoast` repository, `Work/EastCoast2km`
+- Source and case options: `/expanse/lustre/projects/cla342/kenzhao/roms-eastcoast` (`src`, `Work/EastCoast2km`), same as the `roms-eastcoast` repository
+- `/expanse/lustre/projects/cla342/kenzhao/eastcoast` holds only inputs, split for 500 processes. No output or restart files of the August 2025 run were found on Expanse
+- That `src` was edited in April 2026 (GLS mixing). The edits do not act with this case's KPP mixing. One has a typing error, `do j=jstr,iend` in `pre_step3d4S.F` line 594 (should be `jend`): harmless here, wrong with the nonhydrostatic option (`NHMG`)
 
 The original run had tidal potential but no tides added at the edges, and no rivers. The grid with `river_flux` in it (`ucla-roms-main/Work/eastcoast`) is a different version: its coast and depths do not match the run. Use the one in `roms-tools-python`, whose coast matches the output exactly.

@@ -18,7 +18,7 @@ build_nest(){ set -e
  [ -n "${START_DAY:-}" ] && first=$START_DAY
  python "$P/prep/parent3d_to_nest.py" "$pg" "$cg" "$N" 5 2 300 "$C/input/x" $files --start "$first" ${ext:+--ini-only}
  mv "$C/input/x_ini.nc" "$C/input/ini.nc"
- if [ -n "$ext" ]; then python "$P/prep/join_boundary.py" "$set_" "$C/input/bry_p.nc" $ext; python "$P/prep/edge_levels.py" "$cg" "$C/input/bry_p.nc" "$C/input/bry.nc" "$N" 5 2 300; rm -f "$C/input/bry_p.nc"; W=25
+ if [ -n "$ext" ]; then python "$P/prep/join_boundary.py" "$set_" "$C/input/bry_p.nc" $ext --days "$first" "$(python -c "print($first+$DAYS)")"; python "$P/prep/edge_levels.py" "$cg" "$C/input/bry_p.nc" "$C/input/bry.nc" "$N" 5 2 300; rm -f "$C/input/bry_p.nc"; W=25
  else mv "$C/input/x_bry.nc" "$C/input/bry.nc"; W=0; fi
  python "$P/prep/conserve_volume.py" "$cg" "$C/input/bry.nc" --window $W
  case ",$on," in *,dye,*) python "$P/prep/add_dyes.py" --ini "$C/input/ini.nc" --bry "$C/input/bry.nc" --frc "$C/input/frc.nc";; esac

@@ -6,8 +6,8 @@ A one-way nested UCLA-ROMS setup for the North Carolina shelf and Gulf Stream:
 ![Trial experiments](docs/figures/hatteras_experiments.png)
 
 ## Start here
-1. **On Expanse, today:** `bash scripts/00_find_2km_files.sh`. Expanse deletes scratch files 90 days after creation.
-2. Copy `scripts/config.example.sh` to `scripts/config.sh` and fill it in.
+1. **On Expanse:** follow "Start here on Expanse" at the top of the runbook. It reruns the 2 km model and saves edges for the nests.
+2. On another cluster: copy `scripts/config.example.sh` to `scripts/config.sh` and fill it in.
 3. Follow [docs/RUNBOOK.md](docs/RUNBOOK.md). The files you need are listed in [docs/DATA.md](docs/DATA.md).
 
 | Step | Script | Makes |
@@ -15,7 +15,7 @@ A one-way nested UCLA-ROMS setup for the North Carolina shelf and Gulf Stream:
 | 0 | `00_find_2km_files.sh` | list of the 2 km run's files |
 | 1 | `01_setup_roms.sh` | UCLA-ROMS at the tested version |
 | 2 | `02_make_grids.sh` | 600 m and 200 m grids |
-| 2b | `02b_parent_2km_rerun.sh` | 2 km rerun that saves 30-minute edge data (for tides) |
+| 2c | `02c_rerun_2km_original.sh` | rerun of the original 2 km model that saves 30-minute edge data (for tides) |
 | 3 | `03_forcing.sh` | 4 km WRF winds and heat fluxes |
 | 4 | `04_build_600m.sh` | 600 m case, checked and ready to submit |
 | 5 | `05_build_200m.sh` | 200 m case, checked and ready to submit |

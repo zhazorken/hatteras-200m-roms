@@ -1,18 +1,37 @@
 # Runbook
 
+## Start here on Expanse (2 km rerun first)
+Everything below runs from the repository folder. Your original 2 km folders are only read.
+```
+cp scripts/config.expanse.sh scripts/config.sh
+bash scripts/00_python.sh                      # login node, once
+bash scripts/01_setup_roms.sh                  # login node, once
+sbatch -A cla342 scripts/prep_2km.sl           # grids and the 2 km case. Its log must end in PREP DONE
+```
+Then in `$WORK/runs/EC2K`:
+
+| Job | Cost, core-hours | Then |
+|---|---|---|
+| `sbatch test.sl`: 2 model hours, 512 processes | under 100 | `bash scripts/check_2km.sh --test` must say PASS |
+| `sbatch run.sl`: 22 April to 14 June 2018 | 600 to 1,200 | `bash scripts/check_2km.sh --done` must say PASS |
+
+With `EXT_2KM=rerun`, script 04 takes its edges and start snapshot from this run. The changes against the original 2 km case are listed at the top of `02c_rerun_2km_original.sh`.
+To confirm it is the same model, copy one hourly surface file of the August 2025 run to Expanse (UNC Mac: `DesktopOct/NSF25OCE/eastcoast_rnd.20180501010000.nc`) and add `--old FILE` to the last check.
+
+
 Two routes. Do the quick one first to shake out the cluster setup.
 
 | | Quick | Proposal quality |
 |---|---|---|
 | 600 m edges | daily averages, 1 to 8 May 2018 | 30-minute data from a 2 km rerun |
 | Tides and fast motions | missing | included |
-| Settings | `EXT_2KM=` empty, `DAYS=6`, `SPINUP_DAYS=1` | `EXT_2KM` and `FILES_2KM` point to the rerun |
+| Settings | `EXT_2KM=` empty, `DAYS=6`, `SPINUP_DAYS=1` | `EXT_2KM=rerun` |
 | Use | testing | results |
 
 ## Cost (estimates from a 2-core test machine)
 | Run | Processes | Core-hours |
 |---|---|---|
-| 2 km rerun, 22 April to 11 May | 512 (4 Expanse nodes) | about 200 |
+| 2 km rerun, 22 April to 14 June | 512 (4 Expanse nodes) | 600 to 1,200 |
 | 600 m, 10 days | 384 (3 nodes) | 350 to 700 |
 | mid200, 10 days | 128 (1 node) | about 130 |
 | nc200 (1792 x 2304 points), 10 days | 1,792 (14 nodes) | 3,200 to 6,700 |
@@ -21,7 +40,7 @@ Expanse charges whole nodes of 128 cores. Its longest job is 48 hours.
 
 ## Steps
 ```
-git clone git@github.com:zhazorken/hatteras-200m-roms.git hatteras && cd hatteras
+git clone https://github.com/zhazorken/hatteras-200m-roms.git hatteras && cd hatteras
 bash scripts/00_find_2km_files.sh
 cp scripts/config.example.sh scripts/config.sh      # edit it
 bash scripts/01_setup_roms.sh
@@ -34,18 +53,14 @@ cd YOUR_WORK_FOLDER/runs/MID200 && sbatch run.sl
 ```
 Script 04 saves edge data for both 200 m grids, so one 600 m run serves `mid200` and `nc200`.
 
-**Python packages.** `module purge` in `env.sh` removes any Python module, so give the packages their own environment, once, after filling in `config.sh`:
-```
-python3 -m venv $WORK/pyenv        # type the real folder: WORK is only set inside the scripts
-$WORK/pyenv/bin/pip install numpy scipy netCDF4 xarray "zarr" fsspec aiohttp
-```
+**Python packages.** `module purge` in `env.sh` removes any Python module, so `scripts/00_python.sh` makes a private one in `$WORK/pyenv`.
 **Interactive job for steps 02 to 05.** They need memory: up to about 40 GB for 600 m and 60 to 100 GB for nc200.
 ```
 srun -p compute -N 1 -n 1 --mem=0 -t 08:00:00 -A YOUR_ACCOUNT --pty bash
 ```
 If compute nodes cannot reach the internet, run 01 and 03 on a login node. This has not been checked.
 
-For the proposal-quality route, run `02b_parent_2km_rerun.sh` after step 2. Read the comments at its top first: rerunning in the original case folder is best.
+For the proposal-quality route, run `02c_rerun_2km_original.sh` after step 2 (see the top of this page). `02b` rebuilds a similar 2 km case with the current ROMS version, for use only if the original source is lost.
 
 ## Test first, then results
 | Setting | Test | Results |
@@ -62,10 +77,12 @@ Cost of the results set: about 10,000 core-hours at the measured speed (2 km rer
 
 Why a long spin-up: one day after its start the 600 m run still looks like interpolated 2 km fields. de Marez et al. (2020) spun up a 150 to 300 m Gulf Stream nest for 4 days.
 
-## First job
-In `config.sh` set `DAYS=0.5`, `SPINUP_DAYS=0.25` and `TILES_600=16x16` (2 nodes, the debug limit). Run steps 03 and 04, then in the case folder `sbatch -p debug -t 00:30:00 run.sl`.
-Look for `MAIN: DONE` in the log. Then run 05 and submit `mid200` the same way. Delete the case folders and restore the settings afterwards.
-Note the time per step in this log: it is the first real measurement of speed on Expanse, and all core-hours here scale with it.
+## First 600 m and 200 m jobs
+`config.expanse.sh` is set for these: `DAYS=1`, `SPINUP_DAYS=0.75`, `TILES_600=16x16` (2 nodes, the debug limit), `mid200`.
+Run steps 03 and 04, then in the case folder `sbatch -p debug -t 00:30:00 run.sl`. If 30 minutes is too short, use `-p compute -t 02:00:00`.
+Look for `MAIN: DONE` in the log and check that `grep '### ERROR'` finds nothing: ROMS prints `MAIN: DONE` after some failures too. Then run 05 and submit `mid200` the same way. Delete the case folders and restore the settings afterwards.
+Do not shorten these further: the 200 m run needs edge data from before its start, and `DAYS=0.5` with `SPINUP_DAYS=0.25` fails for that reason.
+Note the time per step in this log: all core-hours here scale with it.
 
 ## Disk space (estimates, uncompressed)
 | Run, 9 to 10 days | Model output | Files |
