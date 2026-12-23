@@ -1,0 +1,30 @@
+--- ../ucla-roms/src/eos_vars.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/eos_vars.F	2026-12-21 23:06:19.002155821 -0400
+@@ -42,15 +42,21 @@
+ 
+ #ifdef SOLVE3D
+ # ifdef SPLIT_EOS
+-      allocate(  rho1(GLOBAL_2D_ARRAY,N) ); rho1=0.
+-      allocate( qp1(GLOBAL_2D_ARRAY,N) ); qp1=0.
++      allocate(  rho1(GLOBAL_2D_ARRAY,N) )
++      rho1=0.
++      allocate( qp1(GLOBAL_2D_ARRAY,N) )
++      qp1=0.
+ # else
+-      allocate( rho(GLOBAL_2D_ARRAY,N) ); rho=0.
++      allocate( rho(GLOBAL_2D_ARRAY,N) )
++      rho=0.
+ # endif
+ # ifdef ADV_ISONEUTRAL
+-      allocate( dRdx(GLOBAL_2D_ARRAY,N) ); dRdx=init
+-      allocate( dRde(GLOBAL_2D_ARRAY,N) ); dRde=init
+-      allocate( idRz(GLOBAL_2D_ARRAY,0:N) ); idRz=0.       ! -> loop ranges need fixing before init will work
++      allocate( dRdx(GLOBAL_2D_ARRAY,N) )
++      dRdx=init
++      allocate( dRde(GLOBAL_2D_ARRAY,N) )
++      dRde=init
++      allocate( idRz(GLOBAL_2D_ARRAY,0:N) )
++      idRz=0.       ! -> loop ranges need fixing before init will work
+ # endif
+ #endif
+ 

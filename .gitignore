@@ -1,0 +1,11 @@
+*.nc
+*.zarr
+!docs/**/*.png
+scripts/config.sh
+found_2km_files.txt
+__pycache__/
+tests/c_*/
+tests/inp/
+tests/raw/
+Compile/
+tests/*.log

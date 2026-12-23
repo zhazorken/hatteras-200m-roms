@@ -1,0 +1,42 @@
+--- ../ucla-roms/src/obc_tune.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/obc_tune.F	2026-12-21 23:06:19.002505089 -0400
+@@ -425,7 +425,8 @@
+ 
+       if (obc_south.and.(jnode==0)) then
+         if (.not. allocated(ub_south)) then
+-           allocate(ub_south(0:nx+1));ub_south = 0
++           allocate(ub_south(0:nx+1))
++      ub_south = 0
+         endif
+         ierr=nf90_inq_varid (ncid, 'ub_south', varid)
+         if (ierr == nf90_noerr) then
+@@ -438,7 +439,8 @@
+       endif
+       if (obc_north.and.(jnode==np_eta-1)) then
+         if (.not. allocated(ub_north)) then
+-           allocate(ub_north(0:nx+1));ub_north = 0
++           allocate(ub_north(0:nx+1))
++      ub_north = 0
+         endif
+         ierr=nf90_inq_varid (ncid, 'ub_north', varid)
+         if (ierr == nf90_noerr) then
+@@ -452,7 +454,8 @@
+ 
+       if (obc_east.and.(inode==np_xi-1)) then
+         if (.not. allocated(ub_east)) then
+-           allocate(ub_east(0:ny+1));ub_east = 0
++           allocate(ub_east(0:ny+1))
++      ub_east = 0
+         endif
+         ierr=nf90_inq_varid (ncid, 'ub_east', varid)
+         if (ierr == nf90_noerr) then
+@@ -466,7 +469,8 @@
+ 
+       if (obc_west.and.(inode==0)) then
+         if (.not. allocated(ub_west)) then
+-           allocate(ub_west(0:ny+1));ub_west = 0
++           allocate(ub_west(0:ny+1))
++      ub_west = 0
+         endif
+         ierr=nf90_inq_varid (ncid, 'ub_west', varid)
+         if (ierr == nf90_noerr) then

@@ -1,0 +1,20 @@
+--- ../ucla-roms/src/pipe_frc.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/pipe_frc.F	2026-12-21 23:06:19.002726270 -0400
+@@ -136,11 +136,14 @@
+       implicit none
+ 
+       character(len=30) :: string  
+-      allocate( pipe_idx(GLOBAL_2D_ARRAY) );      pipe_idx=0.
++      allocate( pipe_idx(GLOBAL_2D_ARRAY) )
++      pipe_idx=0.
+       allocate( pipe_fraction(GLOBAL_2D_ARRAY) );
+       pipe_fraction=0.
+-      allocate( pipe_flx(GLOBAL_2D_ARRAY) );      pipe_flx=0.
+-      allocate( pipe_trc(npip,nt) ) ;             pipe_trc=0.
++      allocate( pipe_flx(GLOBAL_2D_ARRAY) )
++      pipe_flx=0.
++      allocate( pipe_trc(npip,nt) )
++      pipe_trc=0.
+ 
+       if (.not. p_analytical) then
+         allocate(nc_pvol%vdata(npip,1 ,2))

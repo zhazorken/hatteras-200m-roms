@@ -1,0 +1,14 @@
+--- ../ucla-roms/src/bulk_frc.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/bulk_frc.F	2026-12-22 02:31:13.191383561 -0400
+@@ -217,8 +217,9 @@
+       real blk_Rgas,blk_ZW,blk_ZT,blk_ZQ,blk_beta,blk_Cpa,blk_Zabl
+       parameter (blk_Rgas=287.1)
+       parameter (blk_ZW=10.0)  ! The height at which the atm. Wind is taken
+-      parameter (blk_ZT=10.0)  ! The height at which the atm. Temp is taken
+-      parameter (blk_ZQ=10.0)  ! The height at which the atm. Humi.is taken
++! PATCH (nest kit): was 10 m. ERA5 and CONUS404 files give 2 m values.
++! Height set in tq_height.opt by make_case.py
++# include "tq_height.opt"
+       parameter (blk_Zabl=600.0)
+       parameter (blk_beta=1.2)
+       parameter (blk_Cpa=1004.67)

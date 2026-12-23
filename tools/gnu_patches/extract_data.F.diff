@@ -1,0 +1,42 @@
+--- ../ucla-roms/src/extract_data.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/extract_data.F	2026-12-21 23:45:11.138338294 -0400
+@@ -149,8 +149,10 @@
+       allocate( Wvl(GLOBAL_2D_ARRAY,nz+1))
+ 
+       if (diag_pflx) then
+-        allocate( upe(GLOBAL_2D_ARRAY) ); upe = 0
+-        allocate( vpe(GLOBAL_2D_ARRAY) ); vpe = 0
++        allocate( upe(GLOBAL_2D_ARRAY) )
++      upe = 0
++        allocate( vpe(GLOBAL_2D_ARRAY) )
++      vpe = 0
+       endif
+ 
+       do i = 1,nobj
+@@ -323,7 +325,7 @@
+             stop
+           endif
+ #if !defined(BIOLOGY_BEC2) && !defined(MARBL)
+-         if (obj(iobj)%bgc) then
++         if (obj(iobj)%bgc.and.nt_passive==0) then
+             print *,'Fatal ERROR: BGC extraction, BIOLOGY_BEC2'//
+      &           ' or MARBL cpp key not set'
+             stop
+@@ -631,7 +633,7 @@
+               call ncwrite(ncid,oname,obj(i)%vari(:,1),start1D)
+             endif
+             if (obj(i)%bgc) then
+-              do indt=isalt+nt_passive+1,NT
++              do indt=isalt+1,NT
+               oname = trim(obj(i)%set)//'_'//trim(t_vname(indt))//trim(obj(i)%bnd)
+               call interpolate(t(:,:,:,nstp,indt),obj(i)%vari,coef,ip,jp)
+               call ncwrite(ncid,oname,obj(i)%vari,start2D)
+@@ -721,7 +723,7 @@
+           if (obj(i)%up)   call create_var(ncid,obj(i),'up',dname,dsize)
+           if (obj(i)%vp)   call create_var(ncid,obj(i),'vp',dname,dsize)
+           if (obj(i)%bgc) then
+-              do indt=isalt+nt_passive+1,NT
++              do indt=isalt+1,NT
+               call create_var(ncid,obj(i),t_vname(indt),dname3,dsize3,-99)
+               enddo
+           endif

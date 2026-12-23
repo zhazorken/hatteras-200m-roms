@@ -1,0 +1,163 @@
+--- ../ucla-roms/src/particles.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/particles.F	2026-12-22 00:40:29.889819000 -0400
+@@ -110,7 +110,7 @@
+ 
+       call exchange_particles ! marks particles as out of domain
+ 
+-      if (full_seed) call seed_bry
++      if (full_seed) call seed_flux
+       if (cont_seed) call seed_loc
+ 
+       call sort_particles
+@@ -240,11 +240,11 @@
+        pz =  pz + 1.5*dpz - 0.5*dpzm
+ 
+        do ip = 1,np
+-         if (pz(ip)<0) then
++         if (pz(ip)<=0) then
+            pz(ip) = 0.02
+            n_bot = n_bot+1
+          endif
+-         if (pz(ip)>nz) then
++         if (pz(ip)>=nz.and.pz(ip)<2*nz) then
+            pz(ip) = nz-0.02
+            n_sur = n_sur+1
+          endif
+@@ -256,6 +256,84 @@
+ 
+       end subroutine advance_particles !]
+ !-------------------------------------------------
++      subroutine seed_flux![
++      ! PATCH (nest kit): replaces seed_bry. Adds floats at open edges in
++      ! proportion to the volume flowing in through each cell face, so the
++      ! density of incoming water stays at ppm3 at every depth. seed_bry
++      ! counted floats per column, which starved fast surface inflow.
++      implicit none
++
++      ! local
++      integer :: i,j,k,np_old,ip
++      real    :: un
++
++      np_old = np
++      do k=1,nz
++        if (obc_west.and.inode.eq.0) then
++          do j=1,ny
++            un = u(1,j,k,nnew)
++            if (un>0) call add_inflow(un*dt*pm(1,j),0.,0.,j-1.,k,
++     &                                un*dt*Hz(1,j,k)/pn(1,j))
++          enddo
++        endif
++        if (obc_east.and.inode.eq.npx-1) then
++          do j=1,ny
++            un = u(nx+1,j,k,nnew)
++            if (un<0) call add_inflow(un*dt*pm(nx,j),0.,1.*nx,j-1.,k,
++     &                               -un*dt*Hz(nx,j,k)/pn(nx,j))
++          enddo
++        endif
++        if (obc_south.and.jnode.eq.0) then
++          do i=1,nx
++            un = v(i,1,k,nnew)
++            if (un>0) call add_inflow(0.,un*dt*pn(i,1),i-1.,0.,k,
++     &                                un*dt*Hz(i,1,k)/pm(i,1))
++          enddo
++        endif
++        if (obc_north.and.jnode.eq.npy-1) then
++          do i=1,nx
++            un = v(i,ny+1,k,nnew)
++            if (un<0) call add_inflow(0.,un*dt*pn(i,ny),i-1.,1.*ny,k,
++     &                               -un*dt*Hz(i,ny,k)/pm(i,ny))
++          enddo
++        endif
++      enddo
++
++      do ip = np_old+1,np
++        part(ip,itag) = ip + ntag-np_old + big_number*mynode
++      enddo
++      ntag = ntag + np-np_old
++
++      end subroutine seed_flux !]
++!-------------------------------------------------
++      subroutine add_inflow(dx,dy,x0,y0,k,vol)![
++      ! add floats for a volume vol that entered through one cell face.
++      ! dx,dy: displacement in one step (one of them is zero)
++      implicit none
++      real   ,intent(in) :: dx,dy,x0,y0,vol
++      integer,intent(in) :: k
++      ! local
++      integer :: ip,n
++      real,dimension(3) :: r
++
++      call random_number(r(1))
++      n = floor(vol*ppm3 + r(1))
++      n = min(n, npmx-np)
++      do ip = np+1,np+n
++        call random_number(r)
++        part(ip,:)   = 0
++        part(ip,ipx) = x0 + r(1)*dx
++        part(ip,ipy) = y0 + r(1)*dy
++        if (dx==0.) part(ip,ipx) = x0 + r(2)
++        if (dy==0.) part(ip,ipy) = y0 + r(2)
++        part(ip,ipz) = min(k-1+r(3), nz-0.02)
++        part(ip,iprxm) = dx
++        part(ip,iprym) = dy
++      enddo
++      if (n>0) np = np+n
++
++      end subroutine add_inflow !]
++!-------------------------------------------------
+       subroutine seed_bry![
+       ! put particles in the first row next to open boundaries
+       ! in order to maintain full particle coverage
+@@ -448,12 +526,20 @@
+ 
+       ! local
+       integer :: lnp
++      real    :: thresh
+       real,dimension(:),allocatable :: z
+ 
+-      lnp = floor(hvol*ppm3)
++      ! PATCH (nest kit): was floor(hvol*ppm3), which seeds NOTHING when
++      ! fewer than one particle per column is asked for. A fixed quasi-random
++      ! threshold per column keeps the mean density at ppm3, and gives the
++      ! same target when boundary columns are refilled.
++      thresh = modulo( 0.7548776662*(i+iSW_corn)
++     &               + 0.5698402910*(j+jSW_corn), 1.0 )
++      lnp = floor(hvol*ppm3 + thresh)
+       if (present(np_cur)) then
+         lnp = lnp - np_cur
+       endif
++      lnp = min(lnp, npmx-np)   ! PATCH (nest kit): never overfill the array
+       if (lnp>0) then
+         allocate(z(lnp))
+         call random_number(z); 
+@@ -575,10 +661,15 @@
+       pry => part(1:np,ipry)
+       prz => part(1:np,iprz)
+ 
+-!     do k=0,nz
+-!       Wp(:,:,k) = (We(0:nx+1,0:ny+1,k)+Wi(0:nx+1,0:ny+1,k))
+-!    &                *pm(0:nx+1,0:ny+1)*pn(0:nx+1,0:ny+1)
+-!     enddo
++      ! PATCH (nest kit): this loop was commented out, so floats moved
++      ! vertically on uninitialized memory.
++      do k=0,nz
++        do j=0,ny+1
++          do i=0,nx+1
++            Wp(i,j,k) = (We(i,j,k)+Wi(i,j,k))*pm(i,j)*pn(i,j)
++          enddo
++        enddo
++      enddo
+       ! first data at first rho-point, assume no gradient below that
+       do ip = 1,np
+         if (pz(ip)< 2*nz) then
+@@ -761,7 +852,9 @@
+          stop
+        endif
+ 
+-       if (part(ip,ipz)<nz) then
++       ! PATCH (nest kit): was <nz. A float exactly at the surface
++       ! (level nz) was never checked for leaving, and stopped the run.
++       if (part(ip,ipz)<2*nz) then
+         if (part(ip,ipx)>nx) then
+           if (inode<npx-1) then
+             if (part(ip,ipy)>ny.and.jnode<npy-1) then

@@ -1,0 +1,27 @@
+# Copy to scripts/config.sh and edit. Every script reads it.
+CLUSTER=expanse                 # expanse | sycamore | longleaf
+ACCOUNT=YOUR_ACCOUNT            # Slurm account (Expanse only)
+WORK=/expanse/lustre/projects/YOUR_PROJECT/$USER/hatteras   # large files. Scratch is deleted after 90 days: keep originals elsewhere
+START=2018-05-01                # must be on or after 22 April 2018 (start of the 2 km run)
+# TEST settings (used below). For RESULTS change these five lines to:
+#   DAYS=43  SPINUP_DAYS=25  CASE200=nc200  TILES_200=56x32  EXTRA_CASE="--his 86400"
+#   and set EXT_2KM. The 600 m run then covers 1 May to 13 June 2018 and the 200 m run 26 May to 13 June.
+DAYS=6                          # length of the 600 m run
+SPINUP_DAYS=1                   # days the 600 m run goes before the 200 m run starts
+# --- your existing files ---
+GRID_2KM=$WORK/input/eastcoast_grid.nc
+GRID_600=$WORK/input/hatteras_grd.nc            # only its point positions are used
+SRTM15=$WORK/input/SRTM15_V2.7.nc               # leave empty for provisional depths
+FILES_2KM="$WORK/input/eastcoast_avg.201805*.nc"    # joined 3-D 2 km output (his or avg) that starts on or before START
+EXT_2KM=                        # 600 m edge data from the 2 km rerun, e.g. "$WORK/2km/out/*_ext.*.nc". Empty = use daily fields
+TIDE_600=                       # tide files (docs/DATA.md); empty = no tidal potential
+TIDE_200=
+WINDS=conus404                  # conus404 | era5
+WIND_SRC=                       # local file or store; empty = stream
+# --- 200 m grid to run ---
+CASE200=mid200                  # mid200 (102 km box, about 130 core-hours for 10 days) | nc200 (full)
+TILES_600=16x24                 # 384 processes = 3 Expanse nodes
+TILES_200=16x8                  # mid200: 128 processes = 1 node. For nc200 use 56x32 (1,792 = 14 nodes)
+EXTRA_CASE=                     # extra make_case.py options for both nests, e.g. "--his 86400" for daily snapshots of nc200
+FEATURES_600=avg,surface,pflux
+FEATURES_200=dye,avg,surface,zslice,floats

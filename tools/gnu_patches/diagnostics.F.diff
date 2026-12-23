@@ -1,0 +1,37 @@
+--- ../ucla-roms/src/diagnostics.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/diagnostics.F	2026-12-21 23:06:19.002019135 -0400
+@@ -200,9 +200,12 @@
+       beta  = 1 - alpha
+ 
+       if (diag_uv) then
+-        allocate(Udiag(0:nx+1,0:ny+1,nz,nmd)); Udiag = 0
+-        allocate(Vdiag(0:nx+1,0:ny+1,nz,nmd)); Vdiag = 0
+-        allocate(Wdiag(0:nx+1,0:ny+1,nz,1)); Wdiag = 0
++        allocate(Udiag(0:nx+1,0:ny+1,nz,nmd))
++      Udiag = 0
++        allocate(Vdiag(0:nx+1,0:ny+1,nz,nmd))
++      Vdiag = 0
++        allocate(Wdiag(0:nx+1,0:ny+1,nz,1))
++      Wdiag = 0
+         allocate(u_prev(nx,nz) )
+         allocate(v_prev(nx,nz) )
+         if (diag_avg) then   
+@@ -244,10 +247,14 @@
+         endif
+         allocate(p_fast(0:nx+1,0:ny+1) )
+ 
+-        allocate(up(0:nx+1,0:ny+1) );up=0
+-        allocate(vp(0:nx+1,0:ny+1) );vp=0
+-        allocate(up_avg(0:nx+1,0:ny+1) );up_avg=0
+-        allocate(vp_avg(0:nx+1,0:ny+1) );vp_avg=0
++        allocate(up(0:nx+1,0:ny+1) )
++      up=0
++        allocate(vp(0:nx+1,0:ny+1) )
++      vp=0
++        allocate(up_avg(0:nx+1,0:ny+1) )
++      up_avg=0
++        allocate(vp_avg(0:nx+1,0:ny+1) )
++      vp_avg=0
+ 
+         if (.not. allocated( u_slow )) then         ! in case already read in with get_init
+           allocate(u_slow(1:nx+1,0:ny+1,nz) )

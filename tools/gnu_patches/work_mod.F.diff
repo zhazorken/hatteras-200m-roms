@@ -1,0 +1,12 @@
+--- ../ucla-roms/src/work_mod.F	2026-12-21 21:28:41.651329279 -0400
++++ patches/work_mod.F	2026-12-21 23:06:19.003190995 -0400
+@@ -17,7 +17,8 @@
+       use scalars
+       implicit none
+ 
+-      allocate( work(GLOBAL_2D_ARRAY,0:N) ); work=init
++      allocate( work(GLOBAL_2D_ARRAY,0:N) )
++      work=init
+ 
+       end subroutine init_arrays_work_mod  !]
+       !----------------------------------------------------------------

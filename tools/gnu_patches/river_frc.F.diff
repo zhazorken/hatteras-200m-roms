@@ -1,0 +1,27 @@
+--- ../ucla-roms/src/river_frc.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/river_frc.F	2026-12-21 23:06:19.002853316 -0400
+@@ -97,12 +97,18 @@
+       integer :: ierr,ncid,varid
+       real  :: riv_cells,riv_east,riv_west
+ 
+-      allocate( riv_uflx(GLOBAL_2D_ARRAY) ); riv_uflx = 0.
+-      allocate( riv_vflx(GLOBAL_2D_ARRAY) ); riv_vflx = 0.
+-      allocate( rflx(GLOBAL_2D_ARRAY) )    ; rflx = 0.
+-      allocate( ridx(GLOBAL_2D_ARRAY) )    ; ridx = 0
+-      allocate( ridx_real(GLOBAL_2D_ARRAY) )    ; ridx_real = 0.
+-      allocate( rfrc(GLOBAL_2D_ARRAY) )    ; rfrc = 0.      
++      allocate( riv_uflx(GLOBAL_2D_ARRAY) )
++      riv_uflx = 0.
++      allocate( riv_vflx(GLOBAL_2D_ARRAY) )
++      riv_vflx = 0.
++      allocate( rflx(GLOBAL_2D_ARRAY) )
++      rflx = 0.
++      allocate( ridx(GLOBAL_2D_ARRAY) )
++      ridx = 0
++      allocate( ridx_real(GLOBAL_2D_ARRAY) )
++      ridx_real = 0.
++      allocate( rfrc(GLOBAL_2D_ARRAY) )
++      rfrc = 0.      
+       
+ 
+       

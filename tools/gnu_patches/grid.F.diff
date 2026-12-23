@@ -1,0 +1,129 @@
+--- ../ucla-roms/src/grid.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/grid.F	2026-12-21 23:06:19.002387475 -0400
+@@ -116,56 +116,91 @@
+       ! Initialize mask at zeros to allow for mpi-masking
+       ! functionality. Fully masked domains can be ignored,
+       ! so non-exchanged buffers need to be set to 'masked'
+-      allocate( rmask(GLOBAL_2D_ARRAY) ) ; rmask=0.
+-      allocate( pmask(GLOBAL_2D_ARRAY) ) ; pmask=0.
+-      allocate( umask(GLOBAL_2D_ARRAY) ) ; umask=0.
+-      allocate( vmask(GLOBAL_2D_ARRAY) ) ; vmask=0.
++      allocate( rmask(GLOBAL_2D_ARRAY) )
++      rmask=0.
++      allocate( pmask(GLOBAL_2D_ARRAY) )
++      pmask=0.
++      allocate( umask(GLOBAL_2D_ARRAY) )
++      umask=0.
++      allocate( vmask(GLOBAL_2D_ARRAY) )
++      vmask=0.
+ 
+-      allocate( h(GLOBAL_2D_ARRAY) )    ; h = 5.0
+-      allocate( hinv(GLOBAL_2D_ARRAY) ) ; hinv= 1./5       ! before only rmask was set in init_arrays...
+-      allocate( f(GLOBAL_2D_ARRAY) )    ; f = 0
+-      allocate( fomn(GLOBAL_2D_ARRAY) ) ; fomn= 0
++      allocate( h(GLOBAL_2D_ARRAY) )
++      h = 5.0
++      allocate( hinv(GLOBAL_2D_ARRAY) )
++      hinv= 1./5       ! before only rmask was set in init_arrays...
++      allocate( f(GLOBAL_2D_ARRAY) )
++      f = 0
++      allocate( fomn(GLOBAL_2D_ARRAY) )
++      fomn= 0
+ # ifdef NON_TRADITIONAL
+-      allocate( f_XI(GLOBAL_2D_ARRAY) )  ; f_XI = 0
+-      allocate( f_ETA(GLOBAL_2D_ARRAY) ) ; f_ETA =0
++      allocate( f_XI(GLOBAL_2D_ARRAY) )
++      f_XI = 0
++      allocate( f_ETA(GLOBAL_2D_ARRAY) )
++      f_ETA =0
+ # endif
+  
+ # ifdef CURVGRID
+-      allocate( angler(GLOBAL_2D_ARRAY) ) ; angler = 0
++      allocate( angler(GLOBAL_2D_ARRAY) )
++      angler = 0
+ # endif
+  
+ #ifdef SPHERICAL
+-      allocate( latr(GLOBAL_2D_ARRAY) ) ; latr = 0
+-      allocate( lonr(GLOBAL_2D_ARRAY) ) ; lonr = 0
++      allocate( latr(GLOBAL_2D_ARRAY) )
++      latr = 0
++      allocate( lonr(GLOBAL_2D_ARRAY) )
++      lonr = 0
+ #else
+-      allocate( xp(GLOBAL_2D_ARRAY) ) ; xp=init
+-      allocate( xr(GLOBAL_2D_ARRAY) ) ; xr=init
+-      allocate( yp(GLOBAL_2D_ARRAY) ) ; yp=init
+-      allocate( yr(GLOBAL_2D_ARRAY) ) ; yr=init
++      allocate( xp(GLOBAL_2D_ARRAY) )
++      xp=init
++      allocate( xr(GLOBAL_2D_ARRAY) )
++      xr=init
++      allocate( yp(GLOBAL_2D_ARRAY) )
++      yp=init
++      allocate( yr(GLOBAL_2D_ARRAY) )
++      yr=init
+ #endif
+  
+-      allocate( pm(GLOBAL_2D_ARRAY) )   ; pm = 1.
+-      allocate( pn(GLOBAL_2D_ARRAY) )   ; pn = 1.
+-      allocate( dm_r(GLOBAL_2D_ARRAY) ) ; dm_r=1.
+-      allocate( dn_r(GLOBAL_2D_ARRAY) ) ; dn_r=1.
+-      allocate( pn_u(GLOBAL_2D_ARRAY) ) ; pn_u=1.
+-      allocate( dm_u(GLOBAL_2D_ARRAY) ) ; dm_u=1.
+-      allocate( dn_u(GLOBAL_2D_ARRAY) ) ; dn_u=1.
+-      allocate( dm_v(GLOBAL_2D_ARRAY) ) ; dm_v=1.
+-      allocate( pm_v(GLOBAL_2D_ARRAY) ) ; pm_v=1.
+-      allocate( dn_v(GLOBAL_2D_ARRAY) ) ; dn_v=1.
+-      allocate( dm_p(GLOBAL_2D_ARRAY) ) ; dm_p=1.
+-      allocate( dn_p(GLOBAL_2D_ARRAY) ) ; dn_p=1.
++      allocate( pm(GLOBAL_2D_ARRAY) )
++      pm = 1.
++      allocate( pn(GLOBAL_2D_ARRAY) )
++      pn = 1.
++      allocate( dm_r(GLOBAL_2D_ARRAY) )
++      dm_r=1.
++      allocate( dn_r(GLOBAL_2D_ARRAY) )
++      dn_r=1.
++      allocate( pn_u(GLOBAL_2D_ARRAY) )
++      pn_u=1.
++      allocate( dm_u(GLOBAL_2D_ARRAY) )
++      dm_u=1.
++      allocate( dn_u(GLOBAL_2D_ARRAY) )
++      dn_u=1.
++      allocate( dm_v(GLOBAL_2D_ARRAY) )
++      dm_v=1.
++      allocate( pm_v(GLOBAL_2D_ARRAY) )
++      pm_v=1.
++      allocate( dn_v(GLOBAL_2D_ARRAY) )
++      dn_v=1.
++      allocate( dm_p(GLOBAL_2D_ARRAY) )
++      dm_p=1.
++      allocate( dn_p(GLOBAL_2D_ARRAY) )
++      dn_p=1.
+ 
+-      allocate( iA_u(GLOBAL_2D_ARRAY) ) ; iA_u=init
+-      allocate( iA_v(GLOBAL_2D_ARRAY) ) ; iA_v=init
++      allocate( iA_u(GLOBAL_2D_ARRAY) )
++      iA_u=init
++      allocate( iA_v(GLOBAL_2D_ARRAY) )
++      iA_v=init
+  
+ #if (defined CURVGRID && defined UV_ADV)
+-      allocate( dmde(GLOBAL_2D_ARRAY) ) ; dmde= 0.
+-      allocate( dndx(GLOBAL_2D_ARRAY) ) ; dndx= 0.
++      allocate( dmde(GLOBAL_2D_ARRAY) )
++      dmde= 0.
++      allocate( dndx(GLOBAL_2D_ARRAY) )
++      dndx= 0.
+ #endif
+-      allocate( pmon_u(GLOBAL_2D_ARRAY) ) ; pmon_u= 1.0
+-      allocate( pnom_v(GLOBAL_2D_ARRAY) ) ; pnom_v= 1.0
++      allocate( pmon_u(GLOBAL_2D_ARRAY) )
++      pmon_u= 1.0
++      allocate( pnom_v(GLOBAL_2D_ARRAY) )
++      pnom_v= 1.0
+ !     allocate( grdscl(GLOBAL_2D_ARRAY) ) ; grdscl=init
+ 
+       end subroutine init_arrays_grid  !]

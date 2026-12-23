@@ -1,0 +1,19 @@
+--- ../ucla-roms/src/private_scratch.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/private_scratch.F	2026-12-21 23:06:19.002774559 -0400
+@@ -54,10 +54,13 @@
+ 
+       ! Initialize (first touch) private
+       ! scratch arrays in parallel by each thread.
+-      allocate( A2d(N2d,32) ); A2d=0.
++      allocate( A2d(N2d,32) )
++      A2d=0.
+ #ifdef SOLVE3D
+-      allocate( A3d(N3d,6)  ); A3d=0.            ! if private scratch not set to zero result changes
+-      allocate( iA2d(N2d,2) ); iA2d=0.           ! this hasn't been followed to see why
++      allocate( A3d(N3d,6)  )
++      A3d=0.            ! if private scratch not set to zero result changes
++      allocate( iA2d(N2d,2) )
++      iA2d=0.           ! this hasn't been followed to see why
+ #endif
+ 
+       end subroutine init_arrays_private_scratch  !]

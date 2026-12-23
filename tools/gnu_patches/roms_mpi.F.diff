@@ -1,0 +1,20 @@
+--- ../ucla-roms/src/roms_mpi.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/roms_mpi.F	2026-12-21 23:06:19.002942340 -0400
+@@ -203,7 +203,7 @@
+         endif
+         if (inode.eq.npx-1) then
+           i1 = nx+1
+-          xi_rho = nx+1
++          xi_rho = xi_rho+1
+           xi_u   = nx+1
+         endif
+ 
+@@ -215,7 +215,7 @@
+         endif
+         if (jnode.eq.npy-1) then
+           j1=ny+1
+-          eta_rho = ny+1
++          eta_rho = eta_rho+1
+           eta_v   = ny+1
+         endif
+ 

@@ -1,0 +1,12 @@
+--- ../ucla-roms/src/buffer.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/buffer.F	2026-12-21 23:06:19.001775969 -0400
+@@ -32,7 +32,8 @@
+       use scalars
+       implicit none
+ 
+-      allocate( buff((Lm+5)*(Mm+5)*(N+1)) ); buff=init
++      allocate( buff((Lm+5)*(Mm+5)*(N+1)) )
++      buff=init
+ 
+       end subroutine init_arrays_buffer  !]
+ 

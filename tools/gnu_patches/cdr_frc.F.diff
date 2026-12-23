@@ -1,0 +1,15 @@
+--- ../ucla-roms/src/cdr_frc.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/cdr_frc.F	2026-12-21 23:06:19.001849160 -0400
+@@ -142,8 +142,10 @@
+         ierr = nf90_close(ncid)
+ 
+         ! find fractional cdr fluxes for this subdomain
+-        allocate(dist(GLOBAL_2D_ARRAY)); dist = 1e6 ! Some large number so we don't get single-point releases in the halos
+-        allocate(frac(GLOBAL_2D_ARRAY,ncdr));frac = 0
++        allocate(dist(GLOBAL_2D_ARRAY))
++      dist = 1e6 ! Some large number so we don't get single-point releases in the halos
++        allocate(frac(GLOBAL_2D_ARRAY,ncdr))
++      frac = 0
+ 
+         cidx = 0
+         do icdr= 1,ncdr

@@ -1,0 +1,12 @@
+--- ../ucla-roms/src/roms_read_write.F	2026-12-21 21:28:41.649029381 -0400
++++ patches/roms_read_write.F	2026-12-21 23:06:19.003037764 -0400
+@@ -230,7 +230,8 @@
+         print *,'buffer for coarse array: ',cbf
+       endif
+ 
+-      allocate(cdata(1-cbf:nxc+cbf,1-cbf:nyc+cbf) );cdata = 0
++      allocate(cdata(1-cbf:nxc+cbf,1-cbf:nyc+cbf) )
++      cdata = 0
+ 
+       end subroutine init_coarse !]
+ ! ----------------------------------------------------------------------
