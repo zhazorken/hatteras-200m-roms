@@ -32,9 +32,9 @@ Two routes. Do the quick one first to shake out the cluster setup.
 | Run | Processes | Core-hours |
 |---|---|---|
 | 2 km rerun, 22 April to 14 June | 512 (4 Expanse nodes) | 1,735 (measured) |
-| 600 m, 10 days / 43 days | 384 (3 nodes) | 1,000 / 4,200 |
+| 600 m, 10 days / 43 days | 384 (3 nodes) | 720 / 3,100 (1 day took 72 on 256 processes) |
 | mid200, 10 days | 128 (1 node) | 370 |
-| nc200 (1792 x 2304 points), 10 / 18 days | 1,792 (14 nodes) | 9,700 / 17,500 |
+| nc200 (1792 x 2304 points), 10 / 18 days | 1,792 (14 nodes) | 7,200 to 9,700 / 12,900 to 17,500 |
 
 Expanse sets aside the hours of the whole time limit when a job is submitted and returns what is not used. A job whose limit asks for more than the balance is refused.
 Expanse charges whole nodes of 128 cores. Its longest job is 48 hours.
@@ -74,7 +74,7 @@ For the proposal-quality route, run `02c_rerun_2km_original.sh` after step 2 (se
 | Edges | daily fields | 30-minute data |
 
 The window is late May to mid June 2018, when large Gulf Stream meanders and a strong shelf export event were reported. The 2 km run ends on 21 June.
-Cost of the results set after the 2 km rerun: about 22,000 core-hours (600 m 4,200, nc200 17,500).
+Cost of the results set after the 2 km rerun: about 16,000 to 21,000 core-hours (600 m 3,100, nc200 12,900 to 17,500).
 
 Why a long spin-up: one day after its start the 600 m run still looks like interpolated 2 km fields. de Marez et al. (2020) spun up a 150 to 300 m Gulf Stream nest for 4 days.
 
@@ -84,6 +84,15 @@ Run steps 03 and 04, then in the case folder `sbatch -p debug -t 00:30:00 run.sl
 Look for `MAIN: DONE` in the log and check that `grep '### ERROR'` finds nothing: ROMS prints `MAIN: DONE` after some failures too. Then run 05 and submit `mid200` the same way. Delete the case folders and restore the settings afterwards.
 Do not shorten these further: the 200 m run needs edge data from before its start, and `DAYS=0.5` with `SPINUP_DAYS=0.25` fails for that reason.
 Note the time per step in this log: all core-hours here scale with it.
+
+## The 600 m results run
+```
+cp scripts/config.results.sh scripts/config.sh     # 43 days, real depths, full 200 m grid later
+sbatch -A cla342 scripts/prep_600m.sl              # must end in PREP DONE
+cd $WORK/runs/NC600 && sbatch -t 12:00:00 run.sl
+```
+The job moves the earlier test to `runs/NC600_test`, builds the grids with SRTM15 depths, fetches 45 days of winds and builds the case. It can be submitted again: finished winds are kept.
+With SRTM15 the saved 2 km edge data stay valid: the edge positions are the same as with provisional depths (checked 24 December 2026).
 
 ## Disk space (estimates, uncompressed)
 | Run, 9 to 10 days | Model output | Files |

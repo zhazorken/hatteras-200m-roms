@@ -60,9 +60,9 @@ def main():
             rec=dict(zeta=z0*m,u=uu,v=vv,ubar=(uu*hu).sum(0)/hu.sum(0),vbar=(vv*hv).sum(0)/hv.sum(0),temp=P(np.asarray(d['temp'][r],float))*m,salt=P(np.asarray(d['salt'][r],float))*m,**{q:P(np.asarray(d[q][r],float))*m for q in X})
             lo_=rec['salt']<0; n0=int(lo_.sum())
             if n0:                                # the 2 km run dips below zero in a few shallow, nearly fresh cells inside Chesapeake Bay
-                f0=n0/max(m.sum()*N,1); print('salinity below 0 set to 0: %d of %d wet cells, lowest %.2f'%(n0,m.sum()*N,rec['salt'].min()))
+                f0=n0/max(m.sum()*N,1); print('salinity below 0 set to 0.01: %d of %d wet cells, lowest %.2f'%(n0,m.sum()*N,rec['salt'].min()))
                 if f0>1e-3 or rec['salt'].min()<-3: raise SystemExit('too many or too low to be overshoot: check the parent file')
-                rec['salt'][lo_]=0.
+                rec['salt'][lo_]=.01
             if not recs: write_ini(rec,float(d['ocean_time'][r]))
             if only: print('start file only'); return
             recs.append({f'{n_}_{e}':a[(slice(None),)*(a.ndim-2)+x].copy() for n_,a in rec.items() for e,x in EDGE.items()}); T.append(float(d['ocean_time'][r])); print(f.split('/')[-1],r,'day %.3f'%(T[-1]/86400),'max speed %.2f'%abs(uu).max(),flush=True)

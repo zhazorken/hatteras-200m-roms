@@ -31,6 +31,6 @@ for k,v in S.variables.items():
         for i in range(X.shape[2]): Y[t,:,i]=np.interp(zc[:,i],zp[:,i],X[t,:,i])
         if n in('u','v'):
             b=np.asarray(S[f'{n}bar_{side}'][t],float); hz=np.diff(z(H,ze[t],o.N,o.ts,o.tb,o.hc,True),axis=0); c=b-(Y[t]*hz).sum(0)/hz.sum(0); Y[t]+=c*(np.abs(X[t]).max(0)>0); mx=max(mx,abs(c).max())
-    if n=='salt' and (Y<0).any(): print(f'  {k}: {int((Y<0).sum())} values below 0 set to 0, lowest {Y.min():.2f}'); Y=np.maximum(Y,0)
+    if n=='salt' and (Y<0).any(): print(f'  {k}: {int((Y<0).sum())} values below 0 set to 0.01, lowest {Y.min():.2f}'); Y[Y<0]=.01     # not 0: check_case.py reads an exact 0 as a gap
     w[:]=Y
 D.theta_s,D.theta_b,D.hc=o.ts,o.tb,o.hc; D.close(); print('largest depth-mean correction %.4f m/s'%mx)
