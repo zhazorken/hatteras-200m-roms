@@ -58,7 +58,8 @@ R=sorted(glob.glob(f'{C}/{o}/*_rnd.*.nc')); steps=[float(q) for q in re.findall(
 def whole(files,var,rec):
     parts=[]; 
     for f in files:
-        d=Dataset(f); q=[int(x) for x in np.atleast_1d(d.partition)]; parts.append((q[2]-1,q[3]-1,np.ma.filled(np.ma.masked_invalid(d[var][rec]),np.nan)))
+        d=Dataset(f); q=[int(x) for x in np.atleast_1d(d.partition)]; D=d[var].dimensions; parts.append((max(q[2]-1-('xi_u' in D),0),max(q[3]-1-('eta_v' in D),0),   # u and v pieces after the first start one point earlier
+            np.ma.filled(np.ma.masked_invalid(d[var][rec]),np.nan)))
     A=np.full((max(j+x.shape[0] for i,j,x in parts),max(i+x.shape[1] for i,j,x in parts)),np.nan)
     for i,j,x in parts: A[j:j+x.shape[0],i:i+x.shape[1]]=x
     return A

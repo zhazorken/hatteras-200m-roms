@@ -13,7 +13,7 @@ Then in `$WORK/runs/EC2K`:
 | Job | Cost, core-hours | Then |
 |---|---|---|
 | `sbatch test.sl`: 2 model hours, 512 processes | under 100 | `bash scripts/check_2km.sh --test` must say PASS |
-| `sbatch run.sl`: 22 April to 14 June 2018 | 600 to 1,200 | `bash scripts/check_2km.sh --done` must say PASS |
+| `sbatch run.sl`: 22 April to 14 June 2018 | 1,735 | `bash scripts/check_2km.sh --done` must say PASS |
 
 With `EXT_2KM=rerun`, script 04 takes its edges and start snapshot from this run. The changes against the original 2 km case are listed at the top of `02c_rerun_2km_original.sh`.
 To confirm it is the same model, copy one hourly surface file of the August 2025 run to Expanse (UNC Mac: `DesktopOct/NSF25OCE/eastcoast_rnd.20180501010000.nc`) and add `--old FILE` to the last check.
@@ -28,14 +28,15 @@ Two routes. Do the quick one first to shake out the cluster setup.
 | Settings | `EXT_2KM=` empty, `DAYS=6`, `SPINUP_DAYS=1` | `EXT_2KM=rerun` |
 | Use | testing | results |
 
-## Cost (estimates from a 2-core test machine)
+## Cost (at the speed of the 2 km run on Expanse: 1,735 core-hours, 3 h 23 min on 512 processes)
 | Run | Processes | Core-hours |
 |---|---|---|
-| 2 km rerun, 22 April to 14 June | 512 (4 Expanse nodes) | 600 to 1,200 |
-| 600 m, 10 days | 384 (3 nodes) | 350 to 700 |
-| mid200, 10 days | 128 (1 node) | about 130 |
-| nc200 (1792 x 2304 points), 10 days | 1,792 (14 nodes) | 3,200 to 6,700 |
+| 2 km rerun, 22 April to 14 June | 512 (4 Expanse nodes) | 1,735 (measured) |
+| 600 m, 10 days / 43 days | 384 (3 nodes) | 1,000 / 4,200 |
+| mid200, 10 days | 128 (1 node) | 370 |
+| nc200 (1792 x 2304 points), 10 / 18 days | 1,792 (14 nodes) | 9,700 / 17,500 |
 
+Expanse sets aside the hours of the whole time limit when a job is submitted and returns what is not used. A job whose limit asks for more than the balance is refused.
 Expanse charges whole nodes of 128 cores. Its longest job is 48 hours.
 
 ## Steps
@@ -73,7 +74,7 @@ For the proposal-quality route, run `02c_rerun_2km_original.sh` after step 2 (se
 | Edges | daily fields | 30-minute data |
 
 The window is late May to mid June 2018, when large Gulf Stream meanders and a strong shelf export event were reported. The 2 km run ends on 21 June.
-Cost of the results set: about 10,000 core-hours at the measured speed (2 km rerun 900, 600 m with one twin 2,900, nc200 6,100). Allow 20,000.
+Cost of the results set after the 2 km rerun: about 22,000 core-hours (600 m 4,200, nc200 17,500).
 
 Why a long spin-up: one day after its start the 600 m run still looks like interpolated 2 km fields. de Marez et al. (2020) spun up a 150 to 300 m Gulf Stream nest for 4 days.
 

@@ -24,6 +24,9 @@ Levels: N 100, theta_s 6, theta_b 6, hc 250. Open edges: east, north, south. v_s
 Switches: KURO, DIAGNOSTICS, TIDES, BULK_FRC, SPONGE_TUNE, SEA_ICE_NOFLUX, ADV_ISONEUTRAL. ROMS version 7b470a48.
 
 ## Where the 2 km files are on Expanse (listed on 22 December 2026)
+- Weather of the 2 km run: IFS, 9 km, hourly (the header of `eastcoast_frc.201805.nc` says so), not ERA5 as the proposals say. The nests use CONUS404 (4 km WRF driven by ERA5)
+- The 2 km run dips slightly below zero salinity in a few 5 m deep cells inside the mouth of Chesapeake Bay in early May (lowest -0.33 in the 600 m box; none left there by 13 June). The nest tools set these to 0 and say how many
+- The December 2026 rerun has the same surface temperature as the August 2025 run at 1 May 01:00, nine days after the start (rms difference 0)
 - Inputs: `/expanse/lustre/projects/cla342/pdamien/eastcoast`: `eastcoast_ini20180422.nc`, `eastcoast_bry.20180422.nc`, `.20180501`, `.20180601` (monthly after that), `eastcoast_frc.201804.nc` to `.201806.nc`, `eastcoast_grid.nc`
 - The same folder has `32x16/` (inputs already split for 512 processes), `eastcoast_tidestpxo9.nc` and `hatteras_grd.nc`
 - The May edge file is 14 GB, which fits a record about every 30 minutes, so it should already hold the tides. Confirm with `ncdump -h`

@@ -1,6 +1,7 @@
 # Modules and paths. Module names follow the UCLA-ROMS examples for Expanse; check them with "module spider netcdf-fortran".
 HATTERAS_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; export HATTERAS_REPO
 [ -f "$HATTERAS_REPO/scripts/config.sh" ] || { echo "copy scripts/config.example.sh to scripts/config.sh and edit it"; return 1 2>/dev/null || exit 1; }
+unset ROMS_ROOT     # a login file may point it at another copy of ROMS. To use one on purpose, set ROMS_ROOT in config.sh
 source "$HATTERAS_REPO/scripts/config.sh"
 export ROMS_ROOT="${ROMS_ROOT:-$WORK/ucla-roms}"
 case $CLUSTER in

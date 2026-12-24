@@ -116,7 +116,7 @@ gamma2:
 ubind: OBC binding velocity scale [m/s]
        {o.ubind}
 """)
-    np_=nx*ny; cl=o.cluster; per=dict(expanse=128,sycamore=192,longleaf=10**6)[cl]; nodes=o.nodes or -(-np_//per); wall=o.hours or dict(expanse=24,sycamore=48,longleaf=168)[cl]
+    np_=nx*ny; cl=o.cluster; per=dict(expanse=128,sycamore=192,longleaf=10**6)[cl]; nodes=o.nodes or -(-np_//per); cap=dict(expanse=48,sycamore=48,longleaf=168)[cl]; wall=o.hours or min(cap,int(2*L*M*o.N*o.days*86400/o.dt/(.4e6*np_)/3600)+1)   # twice the time expected at the speed of the 2 km run on Expanse (Dec 2026); Expanse holds the hours of the whole request
     if np_>999: assert 'digits=4' not in open(R+'/Tools-Roms/insert_node.F').read(),'partit in this copy of ROMS cannot split files for 1,000 or more processors: run scripts/01_setup_roms.sh again'
     if cl=='sycamore' and np_<48: print('note: the Sycamore batch partition takes 48 cores or more; use -p small below that')
     if cl=='expanse' and np_%128: print(f'note: Expanse charges whole nodes: {np_} processes are billed as {nodes*128} cores')

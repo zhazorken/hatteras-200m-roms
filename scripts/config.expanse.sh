@@ -20,7 +20,7 @@ TIDE_200=
 WINDS=conus404                  # conus404 | era5
 WIND_SRC=                       # local file or store; empty = stream
 # --- 200 m grid to run ---
-CASE200=mid200                  # mid200 (102 km box, about 130 core-hours for 10 days) | nc200 (full)
+CASE200=mid200                  # mid200 (102 km box, about 370 core-hours for 10 days) | nc200 (full)
 TILES_600=16x16                 # first job, fits the debug queue. Then 16x24: 384 processes = 3 Expanse nodes
 TILES_200=16x8                  # mid200: 128 processes = 1 node. For nc200 use 56x32 (1,792 = 14 nodes)
 EXTRA_CASE=                     # extra make_case.py options for both nests, e.g. "--his 86400" for daily snapshots of nc200
