@@ -36,3 +36,11 @@ Switches: KURO, DIAGNOSTICS, TIDES, BULK_FRC, SPONGE_TUNE, SEA_ICE_NOFLUX, ADV_I
 - That `src` was edited in April 2026 (GLS mixing). The edits do not act with this case's KPP mixing. One has a typing error, `do j=jstr,iend` in `pre_step3d4S.F` line 594 (should be `jend`): harmless here, wrong with the nonhydrostatic option (`NHMG`)
 
 The original run had tidal potential but no tides added at the edges, and no rivers. The grid with `river_flux` in it (`ucla-roms-main/Work/eastcoast`) is a different version: its coast and depths do not match the run. Use the one in `roms-tools-python`, whose coast matches the output exactly.
+
+## PEACH observations (April 2017 to November 2018), all public
+- Current profiles and moored temperature and salinity: https://doi.org/10.5281/zenodo.6383219 (338 MB)
+- Buoys and heat fluxes: https://doi.org/10.5281/zenodo.6383242
+- Radar surface currents: https://doi.org/10.5281/zenodo.7044816. Not for cross-shelf flow at the northern shelf break, nor for Gulf Stream speed off the Cape (Han 2023, ch. 3)
+- Echo sounders: https://doi.org/10.5281/zenodo.4793402
+- Spray gliders: https://doi.org/10.21238/S8SPRAY0880
+- 800 m data-assimilative model, daily, 2018 (Mao and He): https://doi.org/10.5061/dryad.dv41ns260 (269 GB, needs a Dryad login)

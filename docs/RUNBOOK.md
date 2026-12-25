@@ -96,8 +96,9 @@ With SRTM15 the saved 2 km edge data stay valid: the edge positions are the same
 
 ## Sections for the exchange analysis
 `SECTIONS=yes` (set in `config.results.sh`) saves temperature, salinity and velocity at all depths every 30 minutes along the 30, 50, 100 and 200 m isobaths and on 8 lines across the shelf. On isobaths, `v` is the flow onto the shelf.
+It also saves a 16 km line across the slope through each PEACH mooring (`morA1` ... `morP7`, positions in `tools/peach_sites.csv`) and the repeated glider track (`glider`). The current-meter positions there are good to about 2 km: compare at the point of the line whose depth matches the mooring. The 600 m edges start in spring, so compare from about 6 May on.
 To add them to a case that is already built, before submitting: `python tools/make_sections.py $WORK/runs/NC600`. Nothing needs compiling again.
-After the run: `python tools/join_sections.py $WORK/runs/NC600`. About 42 GB each for the 43-day 600 m run and the 18-day 200 m run.
+After the run: `python tools/join_sections.py $WORK/runs/NC600`. About 48 GB each for the 43-day 600 m run and the 18-day 200 m run.
 
 ## Disk space (estimates, uncompressed)
 | Run, 9 to 10 days | Model output | Files |
@@ -134,3 +135,9 @@ python tools/join_floats.py FOLDER          # drifting floats, if the run had an
 | Start-up reports missing `.000.nc` files | inputs not split: `python tools/check_case.py CASE --partition` |
 
 Leave the outer 10 to 15 cells out of any analysis. Always include a twin run with a tiny change to the start.
+
+## Extending the controls to 23 June 2018
+The largest shelf-water export seen by the PEACH gliders came around 15 June 2018, after the first runs end.
+1. `bash scripts/02d_extend_2km.sh`, then submit `runs/EC2K_ext`. About 425 core-hours, 50 minutes. It continues from the 11 June restart file and can run beside the 600 m run.
+2. When `NC600` and `EC2K_ext` have both finished: `sbatch -A cla342 scripts/06_extend_600m.sl`, then submit `runs/NC600_ext`. About 800 core-hours. It continues from 12 June.
+Do not delete `*_rst.*` files in `EC2K/out` or `NC600/out` before that. A continued run is not identical bit for bit to an unbroken one: in tests, temperature differed by about 0.002 C (rms) after an hour at 2 km.

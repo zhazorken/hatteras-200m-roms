@@ -1,0 +1,18 @@
+# PEACH moorings, April 2017 to November 2018. name,lon,lat,reported depth (m)
+# P1-P7 (echo sounders): Andres 2021, Table 1. A and B (current profilers): read from the map in Seim et al. 2022 and the radar
+# ranges and bearings in Han 2023, Table 3.2; good to about 2 km. Replace them with the positions in the data files (Zenodo 6383219).
+A1,-74.833,36.003,99
+A2,-74.862,35.754,95
+A3,-74.816,35.595,98
+A4,-75.248,35.431,30
+A5OE,-75.097,35.139,
+A6,-75.311,34.952,236
+A7,-75.681,35.009,30
+A8,-75.682,34.571,230
+B1,-75.098,35.782,36
+B2,-75.948,34.789,30
+P1,-74.6167,35.8517,1776
+P2,-74.3500,35.6894,2349
+P5,-74.8202,35.3080,1798
+P6,-75.1664,34.9400,1275
+P7,-75.6000,34.5000,1313

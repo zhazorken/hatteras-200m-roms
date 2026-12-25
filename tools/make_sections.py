@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Adds full-depth sections to the 30-minute edge output of a case: along isobaths and across the shelf.
   python make_sections.py CASE [--iso 30,50,100,200] [--cross 8] [--period 1800]
+Also saved: a 16 km line across the slope through each PEACH mooring (tools/peach_sites.csv; names morA1, morP7, ...: u = toward deep water) and the
+repeated Spray glider track of Todd 2020 (glider: from the shelf at 37N offshore, then south to the Cape; on the southward leg v = offshore flow).
 Run it on a built case, before submitting. It changes only CASE/input/edata.nc and writes CASE/input/sections.nc. It can be repeated.
 Isobath sections run with shallow water on the left: v is then the flow ONTO the shelf, u the flow along it (toward Cape Hatteras from the south).
 Cross-shelf sections run offshore: u is the offshore flow, v the flow along the shelf, positive toward the northeast.
@@ -8,6 +10,7 @@ After the run: tools/join_sections.py CASE"""
 import sys,json,os,argparse,numpy as np
 from netCDF4 import Dataset
 from scipy.ndimage import gaussian_filter,gaussian_filter1d,map_coordinates
+GLIDER=[(-74.863,36.929),(-74.545,36.882),(-74.651,36.407),(-74.681,35.673)]      # read from Seim et al. 2022, Fig. 3
 def contour(h,c):
     """longest line h=c, as (x,y) in grid indices"""
     n1,n2=h.shape; s=h>c; nb={}; pt={}
@@ -30,7 +33,7 @@ def contour(h,c):
         if len(L)>len(best): best=L
     return np.array([pt[k] for k in best])
 def main():
-    a=argparse.ArgumentParser(); a.add_argument('case'); a.add_argument('--iso',default='30,50,100,200'); a.add_argument('--cross',type=int,default=8); a.add_argument('--period',type=float,default=1800.); o=a.parse_args()
+    a=argparse.ArgumentParser(); a.add_argument('case'); a.add_argument('--iso',default='30,50,100,200'); a.add_argument('--cross',type=int,default=8); a.add_argument('--sites',default=os.path.join(os.path.dirname(os.path.abspath(__file__)),'peach_sites.csv'),help='empty = no moorings, no glider track'); a.add_argument('--period',type=float,default=1800.); o=a.parse_args()
     C=o.case.rstrip('/'); c=json.load(open(C+'/case.json')); L,M=c['L'],c['M']; px,py=c['tiles']; ed=f'{C}/input/edata.nc'
     if 'extract' not in c['features']: raise SystemExit('this case was built without edge output (feature "extract"): build it again with it')
     g=Dataset(C+'/input/grd.nc'); G=lambda n:np.asarray(g[n][:],float); h,m,lon,lat=G('h'),G('mask_rho')>0,(G('lon_rho')+180)%360-180,G('lat_rho'); dx=1/np.sqrt(G('pm')*G('pn')).mean()
@@ -58,10 +61,24 @@ def main():
             while lo>0 and ok[lo-1]: lo-=1
             while hi<len(s)-1 and ok[hi+1] and at(hs,l[hi+1:hi+2])[0]<2500: hi+=1
             if hi-lo>10: l=l[lo:hi+1]; S[f'crs{k+1:02d}']=(l,heading(l,0))
+    def index(x,y):                                     # lon,lat -> grid position; None outside
+        c=np.cos(np.radians(y)); r=np.hypot((lon-x)*c,lat-y); j,i=np.unravel_index(r.argmin(),r.shape); q=np.array([[float(i),float(j)]])
+        if not 2<i<L-1 or not 2<j<M-1: return None
+        for _ in range(3): F=lambda d:np.array([at(lon,q+d)[0],at(lat,q+d)[0]]); J=np.c_[F([[.5,0]])-F([[-.5,0]]),F([[0,.5]])-F([[0,-.5]])]; q=q+np.linalg.solve(J,np.array([x,y])-F(0))
+        return q[0]
+    if o.sites:
+        for r in [l.split(',') for l in open(o.sites) if l.strip() and l[0]!='#']:
+            q=index(float(r[1]),float(r[2]))
+            if q is None: print(f'  {r[0]}: outside this grid'); continue
+            e=3000/dx; g=np.array([at(hs,q[None]+[[e,0]])[0]-at(hs,q[None]-[[e,0]])[0],at(hs,q[None]+[[0,e]])[0]-at(hs,q[None]-[[0,e]])[0]]); n=int(round(8000/dx)); l=q+np.arange(-n,n+1)[:,None]*g/np.hypot(*g); l=l[inside(l)]
+            S['mor'+r[0].strip()]=(l,heading(l,0))
+        z=np.array(GLIDER); s=np.r_[0,np.cumsum(np.hypot(*(np.diff(z,axis=0)*[.81,1]).T))]; w_=np.arange(0,s[-1],.02); q=[index(*k) for k in np.c_[np.interp(w_,s,z[:,0]),np.interp(w_,s,z[:,1])]]; q=[k for k in q if k is not None]
+        if len(q)>5: l=even(np.array(q)); l=l[inside(l)]; S['glider']=(l,heading(l,2000/dx))
+        else: print('  glider track not inside this grid')
     def tile(x,n,np_): N=-(-n//np_); off=(np_*N-n)//2; return np.floor((x+off)/N).astype(int)       # as in roms_mpi.F
     keep={}
     if os.path.exists(ed):
-        with Dataset(ed) as d: keep={k:(np.asarray(v[:]),{q:v.getncattr(q) for q in v.ncattrs()},v.dimensions) for k,v in d.variables.items() if k[:3] not in('iso','crs')}
+        with Dataset(ed) as d: keep={k:(np.asarray(v[:]),{q:v.getncattr(q) for q in v.ncattrs()},v.dimensions) for k,v in d.variables.items() if k[:3] not in('iso','crs','mor','gli')}
     nobj=len(keep); d=Dataset(ed+'.new','w',format='NETCDF3_64BIT_OFFSET'); d.createDimension('two',2); d.createDimension('three',3); mt=Dataset(C+'/input/sections.nc','w'); mt.period=o.period
     for k,(x,at_,dm) in keep.items():
         for n,s in zip(dm,x.shape):
