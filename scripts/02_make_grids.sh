@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds nc600_grd.nc, nc200_grd.nc, mid200_grd.nc and the files that tell each parent where to save edge data.
 set -e; source "$(dirname "$0")/env.sh"; mkdir -p "$WORK/grids"; cd "$WORK/grids"
-python "$HATTERAS_REPO/tools/prep/make_grids.py" "$GRID_2KM" "$GRID_600" $SRTM15
+HMIN=${HMIN:-8} python "$HATTERAS_REPO/tools/prep/make_grids.py" "$GRID_2KM" "$GRID_600" $SRTM15
 [ -n "$SRTM15" ] || echo "NOTE: provisional depths from the 2 km grid. Set SRTM15 for real ones."
 python - <<'PY'
 # one file with the edge points of both 200 m grids

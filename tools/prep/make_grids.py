@@ -3,12 +3,12 @@
 plus the extraction file telling each parent run where to save child boundary data.
   python make_grids.py PARENT_2KM.nc HATTERAS_600m.nc [SRTM15_V2.7.nc]
 Without SRTM15 the depths are interpolated from the 2 km grid (PROVISIONAL: no detail below ~4 km)."""
-import sys, numpy as np
+import os, sys, numpy as np
 from netCDF4 import Dataset
 from scipy.interpolate import LinearNDInterpolator, RegularGridInterpolator
 from scipy.ndimage import map_coordinates, distance_transform_edt, gaussian_filter, label
 PAR,HAT=sys.argv[1:3]; SRTM=sys.argv[3] if len(sys.argv)>3 else None
-R=6371e3; RX=0.2; HMIN=5.; RIM=30          # rim: cells over which depths blend to the parent
+R=6371e3; RX=0.2; HMIN=float(os.environ.get('HMIN') or 8); RIM=30          # rim: cells over which depths blend to the parent
 w180=lambda a:(a+180)%360-180
 def place(L,M,dx,lon0,lat0,ang):
     """Mercator about a rotated equator through (lon0,lat0); returns lon,lat,pm,pn,angle at rho points"""

@@ -141,3 +141,9 @@ The largest shelf-water export seen by the PEACH gliders came around 15 June 201
 1. `bash scripts/02d_extend_2km.sh`, then submit `runs/EC2K_ext`. About 425 core-hours, 50 minutes. It continues from the 11 June restart file and can run beside the 600 m run.
 2. When `NC600` and `EC2K_ext` have both finished: `sbatch -A cla342 scripts/06_extend_600m.sl`, then submit `runs/NC600_ext`. About 800 core-hours. It continues from 12 June.
 Do not delete `*_rst.*` files in `EC2K/out` or `NC600/out` before that. A continued run is not identical bit for bit to an unbroken one: in tests, temperature differed by about 0.002 C (rms) after an hour at 2 km.
+
+## The blow-up of 11 May 2018 and the least depth
+
+The first 600 m run blew up at 13:40 on 11 May 2018 in 5 m of water in the mouth of Chesapeake Bay. With 100 levels a layer there is about 5 cm thick, so weak vertical flow crosses a layer in one step.
+`bash scripts/07_replay_shallow.sh` restarts that run from its last restart file with a least depth of 8 m, to 00:00 on 12 May. It builds `runs/NC600_h8` and leaves `runs/NC600` alone. A pass means only that this event no longer stops the run.
+New grids from script 02 use `HMIN` (8 m by default) for both the 600 m and the 200 m grid. All estuaries that were open stay open.

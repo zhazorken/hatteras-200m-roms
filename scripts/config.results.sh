@@ -17,6 +17,7 @@ TIDE_600=                       # tide files (docs/DATA.md); empty = no tidal po
 TIDE_200=
 WINDS=conus404                  # conus404 | era5
 WIND_SRC=                       # local file or store; empty = stream
+HMIN=8                          # least depth, m. 5 m blew up the 600 m run at the mouth of Chesapeake Bay (11 May 2018)
 # --- 200 m grid to run ---
 CASE200=nc200
 TILES_600=16x24
