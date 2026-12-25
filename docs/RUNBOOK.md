@@ -147,3 +147,11 @@ Do not delete `*_rst.*` files in `EC2K/out` or `NC600/out` before that. A contin
 The first 600 m run blew up at 13:40 on 11 May 2018 in 5 m of water in the mouth of Chesapeake Bay. With 100 levels a layer there is about 5 cm thick, so weak vertical flow crosses a layer in one step.
 `bash scripts/07_replay_shallow.sh` restarts that run from its last restart file with a least depth of 8 m, to 00:00 on 12 May. It builds `runs/NC600_h8` and leaves `runs/NC600` alone. A pass means only that this event no longer stops the run.
 New grids from script 02 use `HMIN` (8 m by default) for both the 600 m and the 200 m grid. All estuaries that were open stay open.
+
+## The 2 km run from GLORYS
+In the first 2 km run (`EC2K`) the Gulf Stream leaves the slope near 34 N. At 35.1 N its core is on average 285 km east of the 200 m isobath, and the mean current at PEACH moorings A6 and A8 is near zero (observed over all depths: 0.55 and 0.39 m/s). It was already offshore on 1 May, so the 6 km start and edges are the likely cause. `EC2K_G` replaces those and nothing else but one switch.
+1. `bash scripts/08_get_glorys.sh` (login node): downloads GLORYS (`cmems_mod_glo_phy_my_0.083deg_P1D-m`) and altimetry (`cmems_obs-sl_glo_phy-ssh_my_allsat-l4-duacs-0.125deg_P1D`), then prints where each has the Gulf Stream. Go on only if they agree.
+2. `sbatch -A cla342 scripts/09_rerun_2km_glorys.sl`: builds `runs/EC2K_G`. Weather stays IFS. GLORYS has no tides, so nine tidal lines fitted to the 6 km edge files are added to sea level and depth-mean flow at the edges. `ub_tune` is off, because it needs the internal-wave flux of a parent run.
+3. In `runs/EC2K_G`: `sbatch test.sl`, then `python ~/hatteras/tools/check_2km.py . --test`, then `sbatch run.sl`. 63 days to 24 June: about 4 hours, 2,100 core-hours.
+4. Before any nest: `python tools/gulf_stream_position.py $GRID_2KM "altimetry=$WORK/glorys/altimetry.nc" "GLORYS=$WORK/glorys/glorys_2018*.nc" "new=$WORK/runs/EC2K_G/out/*_rnd.*.nc" --every 12`
+The original internal tides from the open ocean are not in this run. Internal tides made inside the 2 km domain are.

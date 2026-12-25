@@ -24,18 +24,22 @@ if '--days' in a:
     if w['h']>.01 or w['mask_rho']>0 or w['lon_rho']>1e-4: E(f'the 2 km run uses another grid than GRID_2KM={a[0]}: tell Claude, the nests must use the same depths')
     ini=re.search(r'input/(\S*ini\S*)\.nc',txt)[1]; d=Dataset(sorted(glob.glob(f'{C}/input/{ini}.*.nc'))[0]); t0=float(np.asarray(d[tn(d)][0]))/86400; print(f'start: day {t0:.3f} since 2000 (22 April 2018 is 6686)')
     if abs(t0-6686)>.51: E('the start file is not from 22 April 2018')
-    for kind,v in(('frc','uwnd'),('frc','swrad'),('bry','temp_')):
+    tuned=os.path.exists(C+'/sponge_tune.opt') and re.search(r'ub_tune\s*=\s*\.true\.',open(C+'/sponge_tune.opt').read())
+    for kind,v in(('frc','uwnd'),('frc','swrad'),('bry','temp_'),('bry','zeta_')):
         T=[]
         for b in re.findall(rf'input/(\S*{kind}\S*)\.nc',txt):
             for f in sorted(glob.glob(f'{C}/input/{b}.*.nc'))[::7]+sorted(glob.glob(f'{C}/input/{b}.*.nc')):
                 d=Dataset(f); k=next((x for x in d.variables if x.startswith(v)),None)
                 if k: break
-            if not k: E(f'{b}: no {v}'); continue
+            if not k:
+                if not b.startswith('glorys_bry'): E(f'{b}: no {v}')          # the GLORYS case keeps slow and fast edge variables in two files
+                continue
             tv=next((x for x in(d[k].dimensions[0],'bry_time','time','rad_time') if x in d.variables and ('rad' in x)==(v=='swrad' and 'rad_time' in d.variables)),None)
             t=np.asarray(d[tv][:],float); T+=list(t); print(f'  {b} {k}: day {t[0]:.3f} to {t[-1]:.3f}, every {np.median(np.diff(t))*1440:.0f} min')
+        if not T: E(f'no {v} in the {kind} files')
         if T and (min(T)>t0+.001 or max(T)<t0+n): E(f'{kind} {v} covers day {min(T):.3f} to {max(T):.3f}, the run needs {t0:.3f} to {t0+n:.3f}')
         if T and np.diff(np.unique(T)).max()>1.01: E(f'{kind} {v}: a gap of {np.diff(np.unique(T)).max():.1f} days')
-        if kind=='bry' and k and not any(x.startswith(('up_','vp_')) for x in d.variables): E('the edge files hold no up_/vp_ (pressure flux), which this case reads')
+        if v=='temp_' and k and tuned and not any(x.startswith(('up_','vp_')) for x in d.variables): E('the edge files hold no up_/vp_ (pressure flux), which this case reads')
     end()
 o='out_test' if '--test' in a else 'out'; job='test' if '--test' in a else 'run'; L=sorted(glob.glob(f'{C}/EC2K_{job}.*.out'),key=os.path.getmtime)
 if not L: E('no job log yet'); end()

@@ -13,7 +13,7 @@
 | CONUS404 | nest winds | streamed by step 3 (`pip install xarray zarr fsspec aiohttp`) |
 | TPXO9 | tidal potential on the nests (optional) | needs registration at tpxo.net, then `tools/prep/make_forcing.py tides` |
 
-**If the 6 km edge file is gone,** `make_forcing.py bry` builds 2 km edges from GLORYS instead. The result is no longer nested in the 6 km run. GLORYS has no tides, so also set `TIDES_AT_2KM_EDGE=yes` for script 02b, or no tide enters any grid.
+**If the 6 km edge file is gone,** `make_forcing.py bry` builds 2 km edges from GLORYS instead. The tested route is scripts 08 and 09 (docs/RUNBOOK.md).
 The rebuilt 2 km case is not identical to the original, which also had edge tuning (`UB_TUNING`) on.
 
 **Pamlico and Albemarle Sounds are land** in the 2 km grid and in the nests. With SRTM15 the grid builder keeps them so.

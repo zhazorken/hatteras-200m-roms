@@ -12,6 +12,7 @@ GRID_2KM=$IN2KM/eastcoast_grid.nc               # not the 126 MB one in ucla-rom
 GRID_600=$IN2KM/hatteras_grd.nc            # only its point positions are used
 SRTM15=$WORK/SRTM15_V2.7.nc
 FILES_2KM=    # joined 3-D 2 km output (his or avg) that starts on or before START
+CASE_2KM=EC2K_G                 # parent run: EC2K_G starts from GLORYS (scripts 08 and 09). EC2K, from the 6 km run, has the Gulf Stream far offshore
 EXT_2KM=rerun                   # rerun = edges and start from the 2 km rerun (script 02c). Empty = daily fields in FILES_2KM (tests only)
 TIDE_600=                       # tide files (docs/DATA.md); empty = no tidal potential
 TIDE_200=
