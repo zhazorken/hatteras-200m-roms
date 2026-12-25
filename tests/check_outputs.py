@@ -5,7 +5,7 @@ import sys,glob,re,numpy as np
 from netCDF4 import Dataset
 bad=n=0
 for p in sorted(glob.glob(sys.argv[1]+'/out/*.nc')):
-    if re.search(r'\.\d{14}\.\d+\.nc$',p) or '_part' in p or '_ext' in p: continue
+    if re.search(r'\.\d{14}\.\d+\.nc$',p) or '_part' in p or '_ext' in p or '_floats' in p: continue
     d=Dataset(p); c=lambda v:np.nan_to_num(np.ma.filled(np.ma.masked_invalid(d[v][-1]),0.))
     for v in d.variables:
         x=d[v]

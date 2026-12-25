@@ -24,3 +24,5 @@ TILES_200=56x32
 EXTRA_CASE="--his 86400"
 FEATURES_600=avg,surface,pflux
 FEATURES_200=dye,avg,surface,zslice,floats
+SECTIONS=yes                    # full-depth sections along isobaths and across the shelf, every 30 minutes (tools/make_sections.py)
+DYE_DEPTH=100                   # shelf dye = water that starts where the bottom is shallower than this, m. Empty = marked by salinity

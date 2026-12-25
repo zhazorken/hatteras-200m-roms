@@ -94,6 +94,11 @@ cd $WORK/runs/NC600 && sbatch -t 12:00:00 run.sl
 The job moves the earlier test to `runs/NC600_test`, builds the grids with SRTM15 depths, fetches 45 days of winds and builds the case. It can be submitted again: finished winds are kept.
 With SRTM15 the saved 2 km edge data stay valid: the edge positions are the same as with provisional depths (checked 24 December 2026).
 
+## Sections for the exchange analysis
+`SECTIONS=yes` (set in `config.results.sh`) saves temperature, salinity and velocity at all depths every 30 minutes along the 30, 50, 100 and 200 m isobaths and on 8 lines across the shelf. On isobaths, `v` is the flow onto the shelf.
+To add them to a case that is already built, before submitting: `python tools/make_sections.py $WORK/runs/NC600`. Nothing needs compiling again.
+After the run: `python tools/join_sections.py $WORK/runs/NC600`. About 42 GB each for the 43-day 600 m run and the 18-day 200 m run.
+
 ## Disk space (estimates, uncompressed)
 | Run, 9 to 10 days | Model output | Files |
 |---|---|---|
@@ -116,6 +121,7 @@ Join the output, then check that every variable is really filled:
 ```
 source scripts/env.sh; source scripts/lib.sh; join_out FOLDER/out '*.nc'
 python tests/check_outputs.py FOLDER
+python tools/join_floats.py FOLDER          # drifting floats, if the run had any
 ```
 
 ## If something fails
