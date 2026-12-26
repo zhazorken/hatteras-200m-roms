@@ -156,3 +156,10 @@ In the first 2 km run (`EC2K`) the Gulf Stream leaves the slope near 34 N. At 35
 3. In `runs/EC2K_G`: `sbatch test.sl`, then `python ~/hatteras/tools/check_2km.py . --test`, then `sbatch run.sl`. 63 days to 24 June: about 4 hours, 2,100 core-hours.
 4. Before any nest: `python tools/gulf_stream_position.py $GRID_2KM "altimetry=$WORK/glorys/altimetry.nc" "GLORYS=$WORK/glorys/glorys_2018*.nc" "new=$WORK/runs/EC2K_G/out/*_rnd.*.nc" --every 12`
 The original internal tides from the open ocean are not in this run. Internal tides made inside the 2 km domain are.
+
+## Rivers
+`sbatch -A cla342 scripts/11_rivers_2km.sl` builds `runs/EC2K_GR`: `EC2K_G` plus 14 rivers of Dai and Trenberth (`tools/rivers_2018.csv`, monthly, 2018), each spread over 2 to 6 coastal cells near its mouth. River water has salinity 1 and the GLORYS surface temperature near the mouth. Then `bash scripts/12_chain_2km.sh` sends the test, the long run and the Gulf Stream check.
+- Months missing in 2018 use the 1979 to 2018 mean. For the Delaware, Pee Dee and Santee that is all of 2018.
+- Albemarle and Pamlico Sounds are not in the grid. The Roanoke enters at Oregon Inlet; the Neuse and Tar are left out (no usable gauge in the data set).
+- The first 2 km run (`EC2K`) had no rivers of its own, but its start from the 6 km run had salinity near 1 in the middle of Chesapeake Bay, fresher than the upper bay, and below 0 near the mouth. That water crossed the west edge of the 600 m grid, where both 600 m runs blew up on 11 May. The start from GLORYS replaces it.
+- The 600 m and 200 m grids need the rivers whose mouths they contain (not done yet).
