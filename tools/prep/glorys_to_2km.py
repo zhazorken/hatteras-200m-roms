@@ -110,11 +110,12 @@ def main():
     if o.tide_file:
         import tpxo; w,T=tpxo.load(o.tide_file); print('tide file: periods in hours '+' '.join('%.2f'%(2*np.pi/x/3600) for x in w))
         if o.no_gauge_check: print('gauge check skipped')
-        else: tpxo.check(w,T,g['lon_rho'],g['lat_rho'],g['mask_rho'],(t0+t1)/2)
+        else: raw=T['ssh']; tpxo.check(w,T,g['lon_rho'],g['lat_rho'],g['mask_rho'],1e-3/np.median(g['pm']),(t0+t1)/2)
         k=tpxo.line(w,'M2'); T['u']*=g['mask_rho'][:,1:]*g['mask_rho'][:,:-1]; T['v']*=g['mask_rho'][1:]*g['mask_rho'][:-1]; T['ssh']*=g['mask_rho']
         for e in E:
             for n,s in zip(two,('ssh','u','v')): A[f'{n}_{e}']=cut(T[s],n,e).copy()
             z,q=np.abs(A[f'zeta_{e}'][k]),np.abs(A[f'{nor(e)}bar_{e}'][k]); print('  edge %-5s TPXO M2 height: median %.3f, largest %.3f m. Current through the edge: median %.3f, largest %.3f m/s'%(e,np.median(z[z>0]),z.max(),np.median(q[q>0]),q.max()))
+            if not o.no_gauge_check: d=np.abs(cut(T['ssh']-raw*g['mask_rho'],'zeta',e)[k]); print(f'             repaired near land: {int((d>.005).sum())} of {int((z>0).sum())} points, largest change {d.max():.3f} m')
             if o.old:
                 x=Dataset(o.old); a,_=tide_fit(np.asarray(x['bry_time'][:],float),np.asarray(x[f'zeta_{e}'][:],float)); r=np.vdot(A[f'zeta_{e}'][k],a[0])/np.vdot(A[f'zeta_{e}'][k],A[f'zeta_{e}'][k]); print('             the edge file it replaces: %.2f of TPXO in height, %+.0f deg in phase'%(abs(r),np.degrees(np.angle(r))))
         tide=lambda t,a:tpxo.at(t,w,a)
