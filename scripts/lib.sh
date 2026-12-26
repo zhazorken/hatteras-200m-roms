@@ -12,15 +12,20 @@ build_nest(){ set -e
  for f in "$cg" "$bulk"; do [ -s "$f" ] || { echo "missing $f"; exit 1; }; done
  [ -n "$tide" ] && [ -z "$ext" ] && echo "WARNING: tidal potential is on, but the edges come from daily fields and carry no tide. Fine for a test, not for results."
  mkdir -p "$WORK/runs"; cd "$WORK/runs"; on=bulk,$on; [ -n "$tide" ] && on=$on,tidepot; { [ -n "$edata" ] || [ "${SECTIONS:-}" = yes ]; } && on=$on,extract
- python "$P/make_case.py" "$name" --grid "$cg" --N "$N" --tiles "$tiles" --dt "$dt" --ndtfast "$nf" --days "$DAYS" --on "$on" --cluster "${CLUSTER_CASE:-$CLUSTER}" --account "$ACCOUNT" --ntides 10 ${EXTRA_CASE:-} --build
- rm -f "$C/input/grd.nc"; cp "$cg" "$C/input/grd.nc"; cp "$bulk" "$C/input/frc.nc"; [ -n "$tide" ] && cp "$tide" "$C/input/tide.nc"; [ -n "$edata" ] && cp "$edata" "$C/input/edata.nc"
- first=$(python -c "import datetime as d;print((d.date.fromisoformat('$START')-d.date(2000,1,1)).days)")
- [ -n "${START_DAY:-}" ] && first=$START_DAY
+ first=$(python -c "import datetime as d;print((d.date.fromisoformat('$START')-d.date(2000,1,1)).days)"); [ -n "${START_DAY:-}" ] && first=$START_DAY
+ local riv="" nriv=0 r0 r1 gl=()      # rivers whose mouth is inside this grid. The others come in through the edges, from the parent run
+ if [ "${RIVERS:-}" = yes ]; then riv="$WORK/forcing/rivers_$name.nc"; mkdir -p "$WORK/forcing"      # 20 days more than the run, for continuations
+  read -r r0 r1 < <(python -c "import datetime as d,math;f=lambda x:(d.date(2000,1,1)+d.timedelta(int(x))).isoformat();print(f($first),f(math.ceil($first+$DAYS)+20))")
+  if ls "$WORK"/glorys/glorys_2018*.nc > /dev/null 2>&1; then gl=(--glorys "$WORK/glorys/glorys_2018*.nc"); fi
+  python "$P/prep/add_rivers.py" "$cg" --nest "$riv" --tiles "$tiles" "$r0" "$r1" "${gl[@]}" > "$riv.txt" || { cat "$riv.txt"; exit 1; }
+  cat "$riv.txt"; nriv=$(sed -n 's/^NRIV //p' "$riv.txt"); if [ "${nriv:-0}" -gt 0 ]; then on=$on,rivers; else riv=""; fi; fi
+ python "$P/make_case.py" "$name" --grid "$cg" --N "$N" --tiles "$tiles" --dt "$dt" --ndtfast "$nf" --days "$DAYS" --on "$on" --cluster "${CLUSTER_CASE:-$CLUSTER}" --account "$ACCOUNT" --ntides 10 ${riv:+--nriv $nriv} ${EXTRA_CASE:-} --build
+ rm -f "$C/input/grd.nc"; cp "$cg" "$C/input/grd.nc"; cp "$bulk" "$C/input/frc.nc"; [ -n "$tide" ] && cp "$tide" "$C/input/tide.nc"; [ -n "$edata" ] && cp "$edata" "$C/input/edata.nc"; [ -n "$riv" ] && cp "$riv" "$C/input/river.nc"
  python "$P/prep/parent3d_to_nest.py" "$pg" "$cg" "$N" 5 2 300 "$C/input/x" $files --start "$first" ${ext:+--ini-only}
  mv "$C/input/x_ini.nc" "$C/input/ini.nc"
  if [ -n "$ext" ]; then python "$P/prep/join_boundary.py" "$set_" "$C/input/bry_p.nc" $ext --days "$first" "$(python -c "print($first+$DAYS)")"; python "$P/prep/edge_levels.py" "$cg" "$C/input/bry_p.nc" "$C/input/bry.nc" "$N" 5 2 300; rm -f "$C/input/bry_p.nc"; W=25
  else mv "$C/input/x_bry.nc" "$C/input/bry.nc"; W=0; fi
  python "$P/prep/conserve_volume.py" "$cg" "$C/input/bry.nc" --window $W
- case ",$on," in *,dye,*) python "$P/prep/add_dyes.py" --ini "$C/input/ini.nc" --bry "$C/input/bry.nc" --frc "$C/input/frc.nc" ${DYE_DEPTH:+--grid "$cg" --depth "$DYE_DEPTH"};; esac
+ case ",$on," in *,dye,*) python "$P/prep/add_dyes.py" --ini "$C/input/ini.nc" --bry "$C/input/bry.nc" --frc "$C/input/frc.nc" ${riv:+--river "$C/input/river.nc"} ${DYE_DEPTH:+--grid "$cg" --depth "$DYE_DEPTH"};; esac
  [ "${SECTIONS:-}" = yes ] && { [ -n "$edata" ] || rm -f "$C/input/edata.nc"; python "$P/make_sections.py" "$C"; }     # full-depth sections every 30 minutes
  python "$P/check_case.py" "$C" --partition && echo "Submit with:  cd $C && sbatch run.sl"; }

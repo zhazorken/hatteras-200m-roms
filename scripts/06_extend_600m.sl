@@ -11,14 +11,15 @@
 #SBATCH -o ext600.%j.out
 set -eo pipefail; cd "${SLURM_SUBMIT_DIR:-.}"; source scripts/env.sh; P="$HATTERAS_REPO/tools"; END=${1:-2018-06-23}; A="$WORK/runs/NC600"; X="$WORK/runs/NC600_ext"; g="$WORK/grids/nc600_grd.nc"
 stop(){ echo "STOP: $*"; exit 1; }
-[ -n "$(ls "$WORK"/runs/EC2K_ext/out/*_ext.*.nc 2>/dev/null)" ] || stop "no edge data in runs/EC2K_ext: run scripts/02d_extend_2km.sh and its job first"
+[ "${CASE_2KM:-EC2K}" != EC2K ] || [ -n "$(ls "$WORK"/runs/EC2K_ext/out/*_ext.*.nc 2>/dev/null)" ] || stop "no edge data in runs/EC2K_ext: run scripts/02d_extend_2km.sh and its job first"
 read -r T0 T1 < <(python "$P/extend_case.py" "$A" "$X" "${EXT_TO:-$END}"); [ -n "$T1" ] || stop "nothing was built"
 FROM=$(date -d "2000-01-01 +$(python -c "print(int($T0))") days" +%F); TO=$(date -d "$END +1 day" +%F); W="$WORK/forcing/nc600_bulk_${FROM}_$TO.nc"
 if [ ! -s "$W" ]; then echo "== winds $FROM to $TO"; rm -f "$W.part.nc"
  if [ "$WINDS" = conus404 ]; then python "$P/prep/conus404.py" "$g" "$W.part.nc" "$FROM" "$TO" ${WIND_SRC:+--src "$WIND_SRC"}; else python "$P/prep/make_forcing.py" era5 "$g" "$W.part.nc" "$FROM" "$TO" ${WIND_SRC:+--src "$WIND_SRC"}; fi
  mv "$W.part.nc" "$W"; fi
 cp "$W" "$X/input/frc.nc"
-echo "== edges"; python "$P/prep/join_boundary.py" grid600 "$X/input/bry_p.nc" "$WORK"/runs/EC2K/out/*_ext.*.nc "$WORK"/runs/EC2K_ext/out/*_ext.*.nc --days "$(python -c "print($T0-2)")" "$T1"
+EX=("$WORK/runs/${CASE_2KM:-EC2K}"/out/*_ext.*.nc); [ "${CASE_2KM:-EC2K}" = EC2K ] && EX+=("$WORK"/runs/EC2K_ext/out/*_ext.*.nc)      # the runs from GLORYS already reach 24 June
+echo "== edges"; python "$P/prep/join_boundary.py" grid600 "$X/input/bry_p.nc" "${EX[@]}" --days "$(python -c "print($T0-2)")" "$T1"
 python "$P/prep/edge_levels.py" "$g" "$X/input/bry_p.nc" "$X/input/bry.nc" "$(python -c "import json;print(json.load(open('$X/case.json'))['N'])")" 5 2 300; rm -f "$X/input/bry_p.nc"
 python "$P/prep/conserve_volume.py" "$g" "$X/input/bry.nc" --window 25
 read -r nx ny < <(python -c "import json;print(*json.load(open('$X/case.json'))['tiles'])")

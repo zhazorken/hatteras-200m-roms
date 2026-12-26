@@ -162,4 +162,7 @@ The original internal tides from the open ocean are not in this run. Internal ti
 - Months missing in 2018 use the 1979 to 2018 mean. For the Delaware, Pee Dee and Santee that is all of 2018.
 - Albemarle and Pamlico Sounds are not in the grid. The Roanoke enters at Oregon Inlet; the Neuse and Tar are left out (no usable gauge in the data set).
 - The first 2 km run (`EC2K`) had no rivers of its own, but its start from the 6 km run had salinity near 1 in the middle of Chesapeake Bay, fresher than the upper bay, and below 0 near the mouth. That water crossed the west edge of the 600 m grid, where both 600 m runs blew up on 11 May. The start from GLORYS replaces it.
-- The 600 m and 200 m grids need the rivers whose mouths they contain (not done yet).
+- `RIVERS=yes` adds to the 600 m and 200 m grids the rivers whose mouths lie at least 8 km inside them: the Roanoke and the Cape Fear. The others reach them through their edges, from the parent run.
+
+## Status, 26 December 2026
+`EC2K_GR` ran all 63 days. Core of the Gulf Stream east of the 200 m isobath at 35.1 N: 41 km on 1 to 8 May (altimetry 37) and 77 km on 10 to 23 June (altimetry 47). At 35.6 N: 97 and 115 km (altimetry 64 and 50). First 600 m stage: `sbatch scripts/prep_600m.sl`, then `bash scripts/13_stage_600m.sh`, 12 days, past the place and time of the two blow-ups.
