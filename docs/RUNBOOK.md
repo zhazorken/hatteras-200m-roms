@@ -166,3 +166,9 @@ The original internal tides from the open ocean are not in this run. Internal ti
 
 ## Status, 26 December 2026
 `EC2K_GR` ran all 63 days. Core of the Gulf Stream east of the 200 m isobath at 35.1 N: 41 km on 1 to 8 May (altimetry 37) and 77 km on 10 to 23 June (altimetry 47). At 35.6 N: 97 and 115 km (altimetry 64 and 50). First 600 m stage: `sbatch scripts/prep_600m.sl`, then `bash scripts/13_stage_600m.sh`, 12 days, past the place and time of the two blow-ups.
+
+## Status, 27 December 2026
+The first 12 days of the 600 m run finished (2 h 20 min, 384 cores, 0.484 s a step, about 900 core-hours), past the place and time of the two blow-ups.
+1. `sbatch -A cla342 scripts/15_look_600m.sl` compares the position of the Gulf Stream with the parent run and altimetry and lists the largest Courant numbers.
+2. `bash scripts/14_continue_600m.sh 2018-06-13` builds `runs/NC600_b` from the restart of 13 May, on the inputs already made. About 6 hours and 2,300 core-hours. Restarts come every 2 days, so a crash loses at most 2 days.
+With 384 processors the pieces are numbered 000 to 383: look for `*.000.nc`, not `*.0.nc`.
