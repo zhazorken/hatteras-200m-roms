@@ -27,5 +27,7 @@ if not o.check:
     U=L/A
     for s,(sg,c,m) in M.items():
         for n in(f'{c}bar_{s}',f'{c}_{s}'): x=np.ma.filled(B[n][:],0); B[n][:]=x-(sg*U).reshape((-1,)+(1,)*(x.ndim-1))*m
-    print('correction: up to %.2f mm/s'%(abs(U).max()*1e3)); say('after ',flux()[0]); B.volume_correction=f'window {o.window} h'
+    print('correction: up to %.2f mm/s'%(abs(U).max()*1e3)); say('after ',flux()[0])
+    if 'padding' in B.ncattrs(): B.delncattr('padding')      # leaves room for the next line, so the data need not move
+    B.volume_correction=f'window {o.window} h'
 B.close()
