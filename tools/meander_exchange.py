@@ -56,17 +56,18 @@ def lagr(x,y,L):                                          # correlation of y(t+l
     return np.array(o)
 def best(x,y,L,step):
     r=lagr(x,y,L); k=abs(r).argmax(); q=[abs(lagr(x,np.roll(y,s),L)).max() for s in shifts(len(x),step)[::2]]; return r[k],L[k]*step*24,(1+sum(np.array(q)>=abs(r[k])))/(1+len(q))
+def at(A,p): return map_coordinates(A,[p[...,1],p[...,0]],order=1,mode='nearest')
+def line(hs,lat,dx,B,z,sm,ds):                                    # isobath every ds km, smoothed over sm km, southwest to northeast, with unit vectors along it and onto the shelf
+    b0,b1,c0,c1=B; q=contour(hs[b0:b1,c0:c1],z)+[c0,b0]; e=lambda q,d:(lambda s:(lambda r:np.c_[np.interp(r,s,q[:,0]),np.interp(r,s,q[:,1])])(np.arange(0,s[-1],d)))(np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))])
+    q=e(q,1.); q=np.c_[[gaussian_filter1d(q[:,k],sm/dx,mode='nearest') for k in(0,1)]].T; q=e(q,ds/dx)
+    if at(lat,q[-1:])[0]<at(lat,q[:1])[0]: q=q[::-1]
+    t=np.gradient(q,axis=0); t/=np.hypot(*t.T)[:,None]; n=np.c_[-t[:,1],t[:,0]]; y=at(lat,q); k=(y>32.9)&(y<36.8); return q[k],t[k],n[k]
 def main():
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); a=p.add_argument
     a('grid'); a('files'); a('out'); a('--days',nargs=2,default=['2018-05-01','2018-06-24']); a('--wind'); a('--altimetry'); a('--jobs',type=int,default=16); o=p.parse_args()
     D0,D1=[(dt.datetime.fromisoformat(x)-REF).days for x in o.days]; g=Dataset(o.grid); G=lambda n:np.asarray(g[n][:],float); h,m,lon,lat,ang=G('h'),G('mask_rho')>0,(G('lon_rho')+180)%360-180,G('lat_rho'),G('angle'); dx=1/np.sqrt(G('pm')*G('pn')).mean()/1000
-    hs=gaussian_filter(np.where(m,h,0.),max(6/dx,1)); at=lambda A,p:map_coordinates(A,[p[...,1],p[...,0]],order=1,mode='nearest'); box=(lon>-79.5)&(lon<-73)&(lat>32)&(lat<37.5); jj,ii=np.where(box); b0,b1,c0,c1=jj.min(),jj.max()+1,ii.min(),ii.max()+1
-    def line(z,sm,ds):                                    # isobath every ds km, smoothed over sm km, southwest to northeast, with unit vectors along it and onto the shelf
-        q=contour(hs[b0:b1,c0:c1],z)+[c0,b0]; e=lambda q,d:(lambda s:(lambda r:np.c_[np.interp(r,s,q[:,0]),np.interp(r,s,q[:,1])])(np.arange(0,s[-1],d)))(np.r_[0,np.cumsum(np.hypot(*np.diff(q,axis=0).T))])
-        q=e(q,1.); q=np.c_[[gaussian_filter1d(q[:,k],sm/dx,mode='nearest') for k in(0,1)]].T; q=e(q,ds/dx)
-        if at(lat,q[-1:])[0]<at(lat,q[:1])[0]: q=q[::-1]
-        t=np.gradient(q,axis=0); t/=np.hypot(*t.T)[:,None]; n=np.c_[-t[:,1],t[:,0]]; y=at(lat,q); k=(y>32.9)&(y<36.8); return q[k],t[k],n[k]
-    P2,T2,N2=line(200,25,10); P1,T1,N1=line(100,8,2); s=np.arange(S0,S1+2,2.); C=P2[:,None]-s[None,:,None]/dx*N2[:,None]; ns=len(P2); X=np.vstack([C.reshape(-1,2),P1])      # s > 0 is offshore
+    hs=gaussian_filter(np.where(m,h,0.),max(6/dx,1)); box=(lon>-79.5)&(lon<-73)&(lat>32)&(lat<37.5); jj,ii=np.where(box); b0,b1,c0,c1=jj.min(),jj.max()+1,ii.min(),ii.max()+1
+    P2,T2,N2=line(hs,lat,dx,(b0,b1,c0,c1),200,25,10); P1,T1,N1=line(hs,lat,dx,(b0,b1,c0,c1),100,8,2); s=np.arange(S0,S1+2,2.); C=P2[:,None]-s[None,:,None]/dx*N2[:,None]; ns=len(P2); X=np.vstack([C.reshape(-1,2),P1])      # s > 0 is offshore
     M,L=h.shape; X=np.clip(X,1,[L-3,M-3]); pad=(int(X[:,1].min())-2,int(X[:,1].max())+4,int(X[:,0].min())-2,int(X[:,0].max())+4); pad=(max(pad[0],0),min(pad[1],M),max(pad[2],0),min(pad[3],L))
     H={}
     for f in sorted(glob.glob(os.path.expanduser(o.files))): r=re.match(r'(.*\.\d{14})\.\d+\.nc$',f); H.setdefault(r[1] if r else f,[]).append(f)
