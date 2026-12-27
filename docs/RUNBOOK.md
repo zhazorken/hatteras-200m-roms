@@ -172,3 +172,4 @@ The first 12 days of the 600 m run finished (2 h 20 min, 384 cores, 0.484 s a st
 1. `sbatch -A cla342 scripts/15_look_600m.sl` compares the position of the Gulf Stream with the parent run and altimetry and lists the largest Courant numbers.
 2. `bash scripts/14_continue_600m.sh 2018-06-13` builds `runs/NC600_b` from the restart of 13 May, on the inputs already made. About 6 hours and 2,300 core-hours. Restarts come every 2 days, so a crash loses at most 2 days.
 With 384 processors the pieces are numbered 000 to 383: look for `*.000.nc`, not `*.0.nc`.
+`sbatch -A cla342 scripts/16_meanders_2km.sl` counts Gulf Stream meanders in the 2 km run, follows them along the slope and compares the surface flow across the 100 m isobath with meander phase and wind. Surface flow only: the transport over the full depth needs the sections of the 600 m run.
