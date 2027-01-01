@@ -18,12 +18,14 @@ REF=dt.datetime(2000,1,1); day=lambda s:(dt.datetime.fromisoformat(s)-REF).total
 F=dict(vort=(('u_surf','v_surf'),cmocean.cm.balance,(-1,1),'Surface vorticity / f'),temp=(('t_surf',),cmocean.cm.thermal,(14,29),'Surface temperature (°C)'),
        salt=(('s_surf',),cmocean.cm.haline,(29,36.6),'Surface salinity'),speed=(('u_surf','v_surf'),cmocean.cm.speed_r,(0,2),'Surface speed (m/s)'))
 ALL=(-79.5,-70.1,30.2,37.9); NEAR=(-78.7,-74.5,32.8,35.8); W0,W1='2018-05-01T01','2018-06-13T00'
+CAPE=(-77.0,-74.7,34.45,36.35); BOX2=(-78.6,-72.1,31.5,36.95)
 # name: panels (field, runs drawn from the back to the front, title, color limits), map, first and last time, hours per frame, frames a second, panels across, size of a map in pixels (height)
 M=dict(vorticity=([('vort','pn','600 m run in its 2 km parent',None)],ALL,W0,W1,1,30,1,960),temperature=([('temp','pn','600 m run in its 2 km parent',None)],ALL,W0,W1,1,30,1,960),
        salinity=([('salt','pn','600 m run in its 2 km parent',None)],ALL,W0,W1,1,30,1,960),speed=([('speed','pn','600 m run in its 2 km parent',None)],ALL,W0,W1,1,30,1,960),
        four_fields=([(f,'pn',t,None) for f,t in(('temp','Temperature'),('salt','Salinity'),('vort','Vorticity'),('speed','Speed'))],ALL,W0,W1,2,20,2,620),
        late_May_event=([('temp','pn','Temperature',(19,28)),('vort','pn','Vorticity',None)],NEAR,'2018-05-12T00','2018-05-30T00',1,18,2,760),
        vorticity_2km_600m=([('vort','p','2 km run',None),('vort','pn','600 m run inside it',None)],ALL,W0,W1,2,20,2,760))
+M2=dict(sounds=([('salt','pns','Salinity, 200 m run with the sounds open',(2,36)),('speed','pns','Surface speed',(0,1.6))],CAPE,W0,W1,1,10,2,860),nests_vorticity=([('vort','pns','2 km, 600 m and 200 m runs',(-1.5,1.5))],ALL,W0,W1,1,10,1,960),nests_temperature=([('temp','pns','2 km, 600 m and 200 m runs',(15,28))],ALL,W0,W1,1,10,1,960),sounds_vorticity=([('vort','pns','200 m run inside the 600 m run',(-2,2))],BOX2,W0,W1,1,10,1,960),sounds_temperature=([('temp','pns','200 m run inside the 600 m run',(17,28))],BOX2,W0,W1,1,10,1,960))      # with --inner
 class Run:
     def __init__(s,grid,files,t0,t1):
         g=Dataset(grid); G=lambda n:np.asarray(g[n][:],float); s.lon,s.lat,s.mask,s.h,s.f,s.pm,s.pn=(G('lon_rho')+180)%360-180,G('lat_rho'),G('mask_rho')>0,G('h'),G('f'),G('pm'),G('pn'); s.L=s.lon.shape[1]; s.Mm=s.lon.shape[0]; H={}
@@ -57,17 +59,17 @@ def field(R,k,o,r,box):
     if k=='speed': a,b=u.copy(),v.copy(); a[:,1:]=.5*(u[:,1:]+u[:,:-1]); b[1:]=.5*(v[1:]+v[:-1]); return np.hypot(a,b)
     z=np.zeros_like(u); z[:-1,:-1]=(R.pm[S][:-1,:-1]*(v[:-1,1:]-v[:-1,:-1])-R.pn[S][:-1,:-1]*(u[1:,:-1]-u[:-1,:-1]))/R.f[S][:-1,:-1]; m=R.mask[S]; w=m[:-1,:-1]&m[1:,:-1]&m[:-1,1:]&m[1:,1:]; z[:-1,:-1]*=w; return z      # u(i), v(j) in these arrays lie after rho(i), rho(j)
 def setup(name):
-    P,mp,a,b,ev,fps,nc,hp=M[name]; nr=-(-len(P)//nc); c=np.cos(np.radians((mp[2]+mp[3])/2)); wp=int(round(hp*(mp[1]-mp[0])*c/(mp[3]-mp[2]))); l,r,t,bt,gx,gy=70,125,78,42,(190),64; W=l+nc*wp+(nc-1)*gx+r; H=t+nr*hp+(nr-1)*gy+bt; W+=W%2; H+=H%2
+    P,mp,a,b,ev,fps,nc,hp=M[name]; P=[(k,''.join(q for q in r_ if q in RUN),t_,l_) for k,r_,t_,l_ in P]; nr=-(-len(P)//nc); c=np.cos(np.radians((mp[2]+mp[3])/2)); wp=int(round(hp*(mp[1]-mp[0])*c/(mp[3]-mp[2]))); l,r,t,bt,gx,gy=70,125,78,42,(190),64; W=l+nc*wp+(nc-1)*gx+r; H=t+nr*hp+(nr-1)*gy+bt; W+=W%2; H+=H%2
     fig=plt.figure(figsize=(W/100,H/100),dpi=100); base=np.full((H,W,3),255,'u1'); pan=[]; N=RUN.get('n')
     x=mp[0]+(np.arange(wp)+.5)/wp*(mp[1]-mp[0]); y=mp[3]-(np.arange(hp)+.5)/hp*(mp[3]-mp[2]); X,Y=np.meshgrid(x,y)
     near={}
     for k in {q for p in P for q in p[1]}:                    # for each pixel: the nearest grid point of each run
-        R=RUN[k]; s=(R.lon>mp[0]-.3)&(R.lon<mp[1]+.3)&(R.lat>mp[2]-.3)&(R.lat<mp[3]+.3); I=np.flatnonzero(s); d,q=cKDTree(np.c_[R.lon.ravel()[I]*c,R.lat.ravel()[I]]).query(np.c_[X.ravel()*c,Y.ravel()]); q=I[q]; j,i=q//R.L,q%R.L; dg=1/R.pm.mean()/111e3; rim=2 if k=='n' else 0
+        R=RUN[k]; s=(R.lon>mp[0]-.3)&(R.lon<mp[1]+.3)&(R.lat>mp[2]-.3)&(R.lat<mp[3]+.3); I=np.flatnonzero(s); d,q=cKDTree(np.c_[R.lon.ravel()[I]*c,R.lat.ravel()[I]]).query(np.c_[X.ravel()*c,Y.ravel()]); q=I[q]; j,i=q//R.L,q%R.L; dg=1/R.pm.mean()/111e3; rim=2 if k in 'ns' else 0
         ok=(d<.9*dg)&(j>=rim)&(i>=rim)&(j<R.Mm-rim)&(i<R.L-rim); ju,iu=j[ok],i[ok]; near[k]=(ok.reshape(X.shape),j,i,(max(ju.min()-2,0),min(ju.max()+3,R.Mm),max(iu.min()-2,0),min(iu.max()+3,R.L)))
     for n,(k,runs,title,lim) in enumerate(P):
         px,py=l+(n%nc)*(wp+gx),t+(n//nc)*(hp+gy); ax=fig.add_axes([px/W,1-(py+hp)/H,wp/W,hp/H]); ax.patch.set_alpha(0); ax.set_xlim(mp[:2]); ax.set_ylim(mp[2:]); ax.autoscale(False); lim=lim or F[k][2]; cm=F[k][1]
         R=RUN[runs[-1]]; dark='k' if k in('vort',) else 'w'; ax.contour(R.lon,R.lat,np.where(R.mask,R.h,0),levels=[100,200],colors=dark,linewidths=[.6,1],alpha=.65); 
-        if runs[-1]=='n' and len(runs)>1: o=np.r_['1,2,0',R.lon[0],R.lat[0]],np.c_[R.lon[:,-1],R.lat[:,-1]],np.c_[R.lon[-1,::-1],R.lat[-1,::-1]],np.c_[R.lon[::-1,0],R.lat[::-1,0]]; o=np.vstack([np.c_[R.lon[0],R.lat[0]],*o[1:]]); ax.plot(*o.T,color=dark,lw=.9,alpha=.8)
+        for k_ in [q for q in runs if q in 'ns'] if len(runs)>1 else []: R_=RUN[k_]; ax.plot(np.r_[R_.lon[0],R_.lon[:,-1],R_.lon[-1,::-1],R_.lon[::-1,0]],np.r_[R_.lat[0],R_.lat[:,-1],R_.lat[-1,::-1],R_.lat[::-1,0]],color=dark,lw=.9,alpha=.8)
         st=1 if mp[1]-mp[0]<6 else 2; xt=np.arange(np.ceil(mp[0]/st)*st,mp[1],st); yt=np.arange(np.ceil(mp[2]/st)*st,mp[3],st); ax.set_xticks(xt,[f'{-v:.0f}°W' for v in xt],fontsize=10); ax.set_yticks(yt,[f'{v:.0f}°N' for v in yt],fontsize=10); ax.set_title(title,loc='left',fontsize=13)
         for nm,lo,la,ha in(('Cape Hatteras',-75.53,35.25,'right'),('Cape Lookout',-76.53,34.6,'right'),('Cape Fear',-77.96,33.86,'right')):
             if mp[0]<lo<mp[1] and mp[2]<la<mp[3]: ax.plot(lo,la,'o',ms=3.5,mfc='w',mec='k',mew=.8); 
@@ -98,7 +100,7 @@ def frames(C,hours):
             for q in runs:
                 R=RUN[q]
                 if h not in R.at: continue
-                a,r=R.at[h]; r0,o=got[q][a]; ok,j,i,b=C['near'][q]; z=field(R,k,o,r-r0,b); w=ok&R.mask.ravel()[j*R.L+i].reshape(ok.shape); e=w.ravel(); v=z[j[e]-b[0],i[e]-b[2]]; sub[w]=lut[np.clip((v-lim[0])/(lim[1]-lim[0])*255,0,255).astype('u1')]
+                a,r=R.at[h]; r0,o=got[q][a]; ok,j,i,b=C['near'][q]; z=field(R,k,o,r-r0,b); wm=R.mask.ravel()[j*R.L+i].reshape(ok.shape); w=ok&wm; sub[ok&~wm]=(190,184,170); e=w.ravel(); v=z[j[e]-b[0],i[e]-b[2]]; sub[w]=lut[np.clip((v-lim[0])/(lim[1]-lim[0])*255,0,255).astype('u1')]
         y,x=C['on']; im[y,x]=((C['col']*C['a']+im[y,x].astype('u2')*(255-C['a']))//255).astype('u1')
         p=Image.fromarray(im); ImageDraw.Draw(p).text((C['l'],10),(REF+dt.timedelta(hours=int(h))).strftime('%-d %B %Y  %H:00 UTC'),font=ImageFont.truetype(FONT,24),fill=(20,20,20)); yield np.asarray(p)
 def enc(C,out,fps): return subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f"{C['W']}x{C['H']}",'-r',str(fps),'-i','-','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-threads','1','-f','mp4',out],stdin=subprocess.PIPE)
@@ -109,18 +111,19 @@ def part(a):
     if p.wait(): raise RuntimeError('ffmpeg failed on '+out)
     return n
 def main():
-    global RUN,CUR
-    p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); a=p.add_argument; a('out'); a('--nest',nargs=2,required=True); a('--parent',nargs=2,required=True); a('--only',default=''); a('--jobs',type=int,default=16); a('--still',default=''); a('--days',nargs=2,help='other first and last time for all movies'); o=p.parse_args()
-    os.makedirs(o.out,exist_ok=True); names=[x for x in o.only.split(',') if x] or list(M); bad=[x for x in names if x not in M]
+    global RUN,CUR,M
+    p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); a=p.add_argument; a('out'); a('--nest',nargs=2); a('--parent',nargs=2); a('--inner',nargs=2,help='a 200 m run: makes the movies sounds, sounds_vorticity, sounds_temperature, nests_vorticity and nests_temperature instead'); a('--only',default=''); a('--jobs',type=int,default=16); a('--still',default=''); a('--days',nargs=2,help='other first and last time for all movies'); o=p.parse_args()
+    os.makedirs(o.out,exist_ok=True); M=M2 if o.inner else M; names=[x for x in o.only.split(',') if x] or list(M); bad=[x for x in names if x not in M]
     if bad: raise SystemExit('STOP: no movie called '+', '.join(bad)+'. Choose from '+', '.join(M))
-    RUN={'n':Run(*o.nest,day(W0),day(W1)),'p':Run(*o.parent,day(W0),day(W1))}; print('hours found: 600 m',len(RUN['n'].at),' 2 km',len(RUN['p'].at),flush=True)
+    RUN={q:Run(*x,day(W0),day(W1)) for q,x in(('n',o.nest),('p',o.parent),('s',o.inner)) if x}; top='s' if o.inner else 'n'; print('hours found: '+', '.join(f"{dict(n='600 m',p='2 km',s='200 m')[q]} {len(v.at)}" for q,v in RUN.items()),flush=True)
+    if o.inner and not o.days: q=sorted(RUN['s'].at); o.days=[(REF+dt.timedelta(hours=x)).isoformat() for x in(q[0],q[-1])]
     for name in names:
         f=f'{o.out}/{name}.mp4'; t=time.time()
         if os.path.exists(f) and not o.still: print(name,'exists, skipped'); continue
         CUR=setup(name); _,_,a0,a1,ev,fps,*_=M[name]; a0,a1=o.days or (a0,a1); h=list(range(round(day(a0)*24),round(day(a1)*24)+1,ev))
         if o.still: q=round(day(o.still)*24); Image.fromarray(next(frames(CUR,[q]))).save(f'{o.out}/{name}.png'); print(name,'still',CUR['W'],'x',CUR['H']); continue
-        miss=sum(x not in RUN['n'].at for x in h)
-        if miss: print(f'  note: {miss} of {len(h)} times are missing in the 600 m run; the 2 km run shows there')
+        miss=sum(x not in RUN[top].at for x in h)
+        if miss: print(f'  note: {miss} of {len(h)} times are missing in the finest run; a coarser one shows there')
         with tempfile.TemporaryDirectory(dir=o.out) as d:
             G={}
             for x in h: G.setdefault((x-1)//24,[]).append(x)      # one day per piece: records 1:00 to 24:00 share a file

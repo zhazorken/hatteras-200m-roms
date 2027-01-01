@@ -17,8 +17,9 @@ for f in use:
 for f in('bry','frc'):
     d=Dataset(f'{X}/input/{f}.nc'); q=next(k for k in('bry_time','time','bulk_time') if k in d.variables); t=np.asarray(d[q][:],float); ok=t[0]<=a and t[-1]>=b-1e-6; bad+=not ok; print(f'{f}: day {t[0]:.3f} to {t[-1]:.3f}, the run needs {a:.3f} to {b:.3f}'+('' if ok else '  PROBLEM'))
 if bad: raise SystemExit('STOP: the inputs are not complete')
-h=j['steps']*.485/3600; lim=math.ceil((h*1.2+.1)*6)/6; m=int(round(lim*60)); r=open(X+'/run.sl').read()      # 0.484 s a step, measured on 384 cores
-r,k=re.subn(r'(?m)^#SBATCH -t .*',f'#SBATCH -t {m//60:02d}:{m%60:02d}:00',r); assert k==1; r=re.sub(r'(?m)^#SBATCH -J .*','#SBATCH -J '+os.path.basename(X),r); open(X+'/run.sl','w').write(r)
+h=j['steps']*float(os.environ.get('SEC_PER_STEP') or .485)/3600; lim=math.ceil((h*1.2+.1)*6)/6; m=int(round(lim*60)); r=open(X+'/run.sl').read()      # 0.484 s a step, measured on 384 cores
+r,k=re.subn(r'(?m)^#SBATCH -t .*',f'#SBATCH -t {m//60:02d}:{m%60:02d}:00',r); assert k==1; r=re.sub(r'(?m)^#SBATCH -p debug','#SBATCH -p compute',r) if m>30 else r      # the debug queue stops at 30 minutes
+r=re.sub(r'(?m)^#SBATCH -J .*','#SBATCH -J '+os.path.basename(X),r); open(X+'/run.sl','w').write(r)
 print(f'{(b-a):.1f} days, {j["steps"]} steps: about {h:.1f} hours and {h*n:.0f} core-hours. Time limit {m//60}:{m%60:02d}, so Slurm holds {m/60*n:.0f} while it runs.')
 P
 echo "READY. Submit with:  cd $X && sbatch run.sl"

@@ -17,12 +17,13 @@ build_nest(){ set -e
  if [ "${RIVERS:-}" = yes ]; then riv="$WORK/forcing/rivers_$name.nc"; mkdir -p "$WORK/forcing"      # 20 days more than the run, for continuations
   read -r r0 r1 < <(python -c "import datetime as d,math;f=lambda x:(d.date(2000,1,1)+d.timedelta(int(x))).isoformat();print(f($first),f(math.ceil($first+$DAYS)+20))")
   if ls "$WORK"/glorys/glorys_2018*.nc > /dev/null 2>&1; then gl=(--glorys "$WORK/glorys/glorys_2018*.nc"); fi
-  python "$P/prep/add_rivers.py" "$cg" --nest "$riv" --tiles "$tiles" "$r0" "$r1" "${gl[@]}" > "$riv.txt" || { cat "$riv.txt"; exit 1; }
+  python "$P/prep/add_rivers.py" "$cg" --nest "$riv" --tiles "$tiles" "$r0" "$r1" "${gl[@]}" ${RIVER_ARGS:-} > "$riv.txt" || { cat "$riv.txt"; exit 1; }
   cat "$riv.txt"; nriv=$(sed -n 's/^NRIV //p' "$riv.txt"); if [ "${nriv:-0}" -gt 0 ]; then on=$on,rivers; else riv=""; fi; fi
  python "$P/make_case.py" "$name" --grid "$cg" --N "$N" --tiles "$tiles" --dt "$dt" --ndtfast "$nf" --days "$DAYS" --on "$on" --cluster "${CLUSTER_CASE:-$CLUSTER}" --account "$ACCOUNT" --ntides 10 ${riv:+--nriv $nriv} ${EXTRA_CASE:-} --build
  rm -f "$C/input/grd.nc"; cp "$cg" "$C/input/grd.nc"; cp "$bulk" "$C/input/frc.nc"; [ -n "$tide" ] && cp "$tide" "$C/input/tide.nc"; [ -n "$edata" ] && cp "$edata" "$C/input/edata.nc"; [ -n "$riv" ] && cp "$riv" "$C/input/river.nc"
  python "$P/prep/parent3d_to_nest.py" "$pg" "$cg" "$N" 5 2 300 "$C/input/x" $files --start "$first" ${ext:+--ini-only}
  mv "$C/input/x_ini.nc" "$C/input/ini.nc"
+ [ -z "${INI_HOOK:-}" ] || python "$INI_HOOK" "$cg" "$C/input/ini.nc"      # changes to the start file, as for the sounds
  if [ -n "$ext" ]; then python "$P/prep/join_boundary.py" "$set_" "$C/input/bry_p.nc" $ext --days "$first" "$(python -c "print($first+$DAYS)")"; python "$P/prep/edge_levels.py" "$cg" "$C/input/bry_p.nc" "$C/input/bry.nc" "$N" 5 2 300; rm -f "$C/input/bry_p.nc"; W=25
  else mv "$C/input/x_bry.nc" "$C/input/bry.nc"; W=0; fi
  python "$P/prep/conserve_volume.py" "$cg" "$C/input/bry.nc" --window $W

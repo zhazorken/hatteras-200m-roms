@@ -1,0 +1,6 @@
+# For the run with open sounds. Monthly flow, m3/s, January to December 2018. Roanoke and Cape Fear: as rivers_2018.csv. Neuse, Tar: ROUND TYPICAL VALUES for late spring, not data
+river,lon,lat,entry,m01,m02,m03,m04,m05,m06,m07,m08,m09,m10,m11,m12,filled
+Roanoke,-75.90,36.00,Albemarle Sound at the edge of the grid,142,339,273,404,473,188,144,135,428,67,97,97,-
+Neuse,-76.80,34.95,Neuse River estuary,120,120,120,120,120,120,120,120,120,120,120,120,all
+Tar,-76.60,35.37,Pamlico River,90,90,90,90,90,90,90,90,90,90,90,90,all
+Cape Fear,-78.0,33.88,river mouth,87,170,227,273,159,86,77,95,77,50,71,113,5 8 9 10 11 12

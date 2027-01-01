@@ -181,3 +181,16 @@ The 600 m run is complete to 13 June: `NC600` (1 to 13 May) and `NC600_b` (13 Ma
 - `sbatch -A cla342 scripts/18_meanders_600m.sl` repeats it at 600 m. The 200 m run (proposed 12 to 30 May) waits for that.
 - 600 m result: off Carolina the same meander timing as at 2 km (strongest offshore flow 57 to 59 degrees before the crest). The event of 14 to 29 May holds 64% of the variance; without it the timing is not significant (p = 0.71). The edge of the stream stays near altimetry until about 27 May and then sits too far offshore.
 - Movies: once `pip install matplotlib cmocean imageio-ffmpeg` on a login node, then `sbatch -A cla342 scripts/19_movies.sl`. They go to `$WORK/movies`.
+
+## 200 m grid with the sounds open, 1 January 2027
+`tools/prep/open_sounds.py` opens Pamlico, Croatan, the eastern end of Albemarle and the inlets in the 200 m grid, with depths from NOAA's coastal relief model (`$WORK/crm_nc.nc`, cut from crm_vol2.nc). Least depth 3 m. The outer cells are unchanged, so the edge data of the 600 m run fit. This grid is meant for the paper run too, if the short run holds.
+1. `bash scripts/23_get_salinity.sh` (login node): salinity observed in the sounds, from the Water Quality Portal and the ModMon stations. Without it the start is an idealized pattern.
+2. `sbatch -A cla342 scripts/20_prep_sounds.sl` builds `runs/NC200S`: 20 to 26 May 2018, 40 levels, 256 processors. The Neuse and Tar flows are round values.
+3. Test of 6 h 15 min: in `runs/NC200S`, `sbatch run.sl` (debug, 2 nodes). Restart files every 3 hours.
+4. More pieces in the debug queue: `bash scripts/24_next_200m.sh debug`, then submit as it says. Repeat after each one ends.
+5. One long run to the end: `bash scripts/24_next_200m.sh 2018-05-26`, then submit as it says. Restart files once a day.
+6. Movies of all pieces, inside the 600 m and 2 km runs: `sbatch -A cla342 scripts/21_movies_sounds.sl`.
+
+Edges: in the 600 m run the Gulf Stream no longer meets that of the 2 km run at the northern edge from about 31 May, and false eddies form there. Keep the 200 m run to 12 to 30 May and leave the outer 30 km out of the analysis.
+
+The open-sounds 200 m case has a damping band of 60 cells (12 km, viscosity falling from 20 m2/s to 0) along the parts of the edge that are water (`tools/sponge_file.py`). Along the Carolina side, where the sounds end at a wall, there is none.
