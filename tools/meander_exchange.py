@@ -6,6 +6,7 @@ largest value. Tides are removed first (running means of 24, 24 and 25 h). Meand
 is closest to the shelf. Phase 0 = crest; meanders move northeast, so the leading side of a crest (phase -180 to 0) passes a fixed place first.
 Flow across the shelf break: SURFACE velocity across the 100 m isobath, positive onto the shelf. It is not the transport over the full depth.
 p values: the flow series is shifted in time (at least 3 days, wrapped around) up to 999 times; p = share of shifts that do as well by chance.
+The files can be several patterns with commas between them, such as a run and its continuation.
 Short records hold few meanders: read this as a hint, not a result."""
 import sys,os,re,glob,argparse,datetime as dt,numpy as np
 from multiprocessing import Pool
@@ -70,7 +71,7 @@ def main():
     P2,T2,N2=line(hs,lat,dx,(b0,b1,c0,c1),200,25,10); P1,T1,N1=line(hs,lat,dx,(b0,b1,c0,c1),100,8,2); s=np.arange(S0,S1+2,2.); C=P2[:,None]-s[None,:,None]/dx*N2[:,None]; ns=len(P2); X=np.vstack([C.reshape(-1,2),P1])      # s > 0 is offshore
     M,L=h.shape; X=np.clip(X,1,[L-3,M-3]); pad=(int(X[:,1].min())-2,int(X[:,1].max())+4,int(X[:,0].min())-2,int(X[:,0].max())+4); pad=(max(pad[0],0),min(pad[1],M),max(pad[2],0),min(pad[3],L))
     H={}
-    for f in sorted(glob.glob(os.path.expanduser(o.files))): r=re.match(r'(.*\.\d{14})\.\d+\.nc$',f); H.setdefault(r[1] if r else f,[]).append(f)
+    for f in [f for q in o.files.split(',') for f in sorted(glob.glob(os.path.expanduser(q)))]: r=re.match(r'(.*\.\d{14})\.\d+\.nc$',f); H.setdefault(r[1] if r else f,[]).append(f)
     if not H: raise SystemExit('STOP: no files match '+o.files)
     lo,hi=REF+dt.timedelta(D0-32),REF+dt.timedelta(D1); H=[v for k,v in H.items() if (len(v)>1 or k+'.nc' not in H) and (lambda z:lo<=z<=hi)(dt.datetime.strptime(re.search(r'\.(\d{14})',k)[1],'%Y%m%d%H%M%S'))]
     def near(v):                                          # only the pieces that touch the box, from the first set
@@ -82,7 +83,7 @@ def main():
         return K
     K=near(H[0]); A=[([f for f in v if len(v)==1 or re.search(r'\.(\d+)\.nc$',f)[1] in K],pad,X,D0,D1) for v in H]; print(f'{len(A)} sets of output files, {len(K)} pieces each, {ns} lines across the slope',flush=True)
     with Pool(o.jobs) as pool: R=[r for r in pool.imap(job,A) if r[1] is not None]
-    t=np.concatenate([r[0] for r in R]); W=np.concatenate([r[1] for r in R]).astype('f8'); k=np.argsort(t); t,W=t[k],W[k]; k=np.r_[True,np.diff(t)>1e-4]; t,W=t[k],W[k]
+    t=np.concatenate([r[0] for r in R]); W=np.concatenate([r[1] for r in R]).astype('f8'); k=np.argsort(t); t,W=t[k],W[k]; k=np.r_[True,np.diff(t)>.01]; t,W=t[k],W[k]
     if abs(np.diff(t)*24-1).max()>.02: raise SystemExit(f'STOP: the records are not hourly without gaps (longest step {np.diff(t).max()*24:.1f} h)')
     if len(t)<24*10: raise SystemExit('STOP: fewer than 10 days of records')
     W=godin(W)[::3]; t=(t[35]+np.arange(len(t)-70)/24)[::3][:len(W)]; step=t[1]-t[0]; n1=ns*len(s); V=W[:,:n1].reshape(len(t),ns,len(s),2); al=(V*T2[None,:,None]).sum(-1); on=(W[:,n1:]*N1[None]).sum(-1)

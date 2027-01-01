@@ -36,7 +36,7 @@ def main():
     hs=gaussian_filter(np.where(m,h,0.),max(6/dx,1)); jj,ii=np.where((lon>-79.5)&(lon<-73)&(lat>32)&(lat<37.5)); box=(jj.min(),jj.max()+1,ii.min(),ii.max()+1); P2,_,_=line(hs,lat,dx,box,200,25,10); P1,_,N1=line(hs,lat,dx,box,100,8,2); y2,y1=at(lat,P2),at(lat,P1); hp=at(h,P1)
     if len(P2)!=len(Z['lat200']) or abs(y2-Z['lat200']).max()>1e-3: raise SystemExit('STOP: the meander file was made on another grid')
     pad=(int(P1[:,1].min())-2,int(P1[:,1].max())+4,int(P1[:,0].min())-2,int(P1[:,0].max())+4); H={}
-    for f in sorted(glob.glob(os.path.expanduser(o.files))): r=re.match(r'(.*\.\d{14})\.\d+\.nc$',f); H.setdefault(r[1] if r else f,[]).append(f)
+    for f in [f for q in o.files.split(',') for f in sorted(glob.glob(os.path.expanduser(q)))]: r=re.match(r'(.*\.\d{14})\.\d+\.nc$',f); H.setdefault(r[1] if r else f,[]).append(f)
     H=[v for k,v in H.items() if len(v)>1 or k+'.nc' not in H]
     if not H: raise SystemExit('STOP: no files match '+o.files)
     K=set()
@@ -45,7 +45,7 @@ def main():
             q=[int(x) for x in np.atleast_1d(d.partition)] if hasattr(d,'partition') else [0,1,1,1]; j,i=q[3]-1,q[2]-1
             if j-1<pad[1] and j+len(d.dimensions['eta_rho'])>pad[0] and i-1<pad[3] and i+len(d.dimensions['xi_rho'])>pad[2]: K.add(f.split('.')[-2] if len(H[0])>1 else '')
     with Pool(o.jobs) as pool: R=list(pool.imap(job,[([f for f in v if len(v)==1 or f.split('.')[-2] in K],pad,P1,N1,hp,o.top) for v in H]))
-    t=np.concatenate([r[0] for r in R]); T=np.concatenate([r[1] for r in R]); k=np.argsort(t); t,T=t[k],T[k]; k=np.r_[True,np.diff(t)>.01]; t,T=t[k],T[k]; tm=Z['t']; k=(t>=tm[0]+.45)&(t<=tm[-1]-.45); t,T=t[k],T[k]
+    t=np.concatenate([r[0] for r in R]); T=np.concatenate([r[1] for r in R]); k=np.argsort(t); t,T=t[k],T[k]; k=np.r_[True,np.diff(t)>.5]; t,T=t[k],T[k]; tm=Z['t']; k=(t>=tm[0]+.45)&(t<=tm[-1]-.45); t,T=t[k],T[k]
     if len(t)<20 or abs(np.diff(t)-1).max()>.02: raise SystemExit(f'STOP: {len(t)} daily averages, not one a day without gaps')
     day=lambda A:np.stack([A[abs(tm-q)<=.5].mean(0) for q in t]); an=day(Z['anom']); an=anomaly(an,t); hb=hilbert(np.nan_to_num(-an),axis=0); ph=np.angle(hb); T=np.concatenate([T,T.sum(1,keepdims=True)],1); LAY=('upper','lower','all'); n=len(t); S=shifts(n,1.)
     wind=None

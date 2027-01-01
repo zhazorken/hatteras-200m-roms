@@ -174,3 +174,8 @@ The first 12 days of the 600 m run finished (2 h 20 min, 384 cores, 0.484 s a st
 With 384 processors the pieces are numbered 000 to 383: look for `*.000.nc`, not `*.0.nc`.
 `sbatch -A cla342 scripts/16_meanders_2km.sl` counts Gulf Stream meanders in the 2 km run, follows them along the slope and compares the surface flow across the 100 m isobath with meander phase and wind. Surface flow only: the transport over the full depth needs the sections of the 600 m run.
 First result (2 km, 51 days, surface only): 4 to 7 crests over 10 km at each place; the edge moves from A8 to A6 (50 km) in 27 h, PEACH 25 h over 54 km. Surface flow across the 100 m isobath has no significant meander phase in any sector, and off Carolina it follows the cross-shelf wind (r = -0.76) more than the edge of the stream (r = -0.43). `sbatch -A cla342 scripts/17_depth_exchange_2km.sl` repeats the comparison for the upper 20 m, the water below, and the full depth.
+
+## Status, 1 January 2027
+The 600 m run is complete to 13 June: `NC600` (1 to 13 May) and `NC600_b` (13 May to 13 June, 6 h 8 min, no blow-up).
+- 2 km result at depth: off Carolina, water leaves the shelf just before each crest and returns behind it (full depth, p = 0.02; 0.07 without 14 to 29 May). Averaged over 100 km the meanders explain 50% of the daily changes and the wind 17%; over the whole sector the meanders cancel.
+- `sbatch -A cla342 scripts/18_meanders_600m.sl` repeats it at 600 m. The 200 m run (proposed 12 to 30 May) waits for that.
