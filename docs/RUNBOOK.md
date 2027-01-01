@@ -179,3 +179,5 @@ First result (2 km, 51 days, surface only): 4 to 7 crests over 10 km at each pla
 The 600 m run is complete to 13 June: `NC600` (1 to 13 May) and `NC600_b` (13 May to 13 June, 6 h 8 min, no blow-up).
 - 2 km result at depth: off Carolina, water leaves the shelf just before each crest and returns behind it (full depth, p = 0.02; 0.07 without 14 to 29 May). Averaged over 100 km the meanders explain 50% of the daily changes and the wind 17%; over the whole sector the meanders cancel.
 - `sbatch -A cla342 scripts/18_meanders_600m.sl` repeats it at 600 m. The 200 m run (proposed 12 to 30 May) waits for that.
+- 600 m result: off Carolina the same meander timing as at 2 km (strongest offshore flow 57 to 59 degrees before the crest). The event of 14 to 29 May holds 64% of the variance; without it the timing is not significant (p = 0.71). The edge of the stream stays near altimetry until about 27 May and then sits too far offshore.
+- Movies: once `pip install matplotlib cmocean imageio-ffmpeg` on a login node, then `sbatch -A cla342 scripts/19_movies.sl`. They go to `$WORK/movies`.
