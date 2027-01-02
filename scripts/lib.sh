@@ -3,9 +3,9 @@ last_day(){ date -d "$START +$(python -c "import math;print(math.ceil($DAYS)+1)"
 first_day(){ [ "$1" = nc600 ] && echo "$START" || date -d "$START +$(python -c "import math;print(max(0,math.floor(${SPINUP_DAYS:-1})-1))") days" +%F; }   # the 200 m wind file begins a day before the 200 m run
 bulk_file(){ echo "$WORK/forcing/$1_bulk_$(first_day $1)_$(last_day).nc"; }                                    # dates in the name: changed dates never reuse an old file
 # join_out DIR 'PATTERN': joins split output, each file only once. Skips floats (*_part.*, see tools/join_floats.py) and edge data (*_ext.*, see tools/prep/join_boundary.py). A join that was cut short is never taken for a good one.
-join_out(){ local d=$1 b t; cd "$d"; for b in $(ls $2 2>/dev/null | sed -nE 's/(\.[0-9]{14})\.[0-9]+\.nc$/\1/p' | grep -vE '_(part|ext)\.' | sort -u); do [ -f "$b.nc" ] && continue
+join_out()( local d=$1 b t; cd "$d"; for b in $(ls $2 2>/dev/null | sed -nE 's/(\.[0-9]{14})\.[0-9]+\.nc$/\1/p' | grep -vE '_(part|ext)\.' | sort -u); do [ -f "$b.nc" ] && continue
   t=$(mktemp -d ./join.XXXXXX); (cd "$t" && ln -s ../"$b".[0-9]*.nc . && ncjoin "$b".[0-9]*.nc > join.log 2>&1) && [ -s "$t/$b.nc" ] && python -c "import sys;from netCDF4 import Dataset;Dataset(sys.argv[1])" "$t/$b.nc" || { echo "could not join $d/$b: see $d/$t/join.log"; return 1; }
-  mv "$t/$b.nc" . && rm -r "$t"; done; }
+  mv "$t/$b.nc" . && rm -r "$t"; done; )      # in a subshell: the folder of the caller stays
 # build_nest NAME PARENT_GRID CHILD_GRID PARENT_3D_FILES EDGE_FILES SET_NAME BULK TIDE EDATA N TILES DT NDTFAST FEATURES
 build_nest(){ set -e
  local name=$1 pg=$2 cg=$3 files=$4 ext=$5 set_=$6 bulk=$7 tide=$8 edata=$9 N=${10} tiles=${11} dt=${12} nf=${13} on=${14} P="$HATTERAS_REPO/tools" C="$WORK/runs/$1" first
