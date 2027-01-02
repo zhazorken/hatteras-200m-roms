@@ -21,10 +21,15 @@ build_nest(){ set -e
   cat "$riv.txt"; nriv=$(sed -n 's/^NRIV //p' "$riv.txt"); if [ "${nriv:-0}" -gt 0 ]; then on=$on,rivers; else riv=""; fi; fi
  python "$P/make_case.py" "$name" --grid "$cg" --N "$N" --tiles "$tiles" --dt "$dt" --ndtfast "$nf" --days "$DAYS" --on "$on" --cluster "${CLUSTER_CASE:-$CLUSTER}" --account "$ACCOUNT" --ntides 10 ${riv:+--nriv $nriv} ${EXTRA_CASE:-} --build
  rm -f "$C/input/grd.nc"; cp "$cg" "$C/input/grd.nc"; cp "$bulk" "$C/input/frc.nc"; [ -n "$tide" ] && cp "$tide" "$C/input/tide.nc"; [ -n "$edata" ] && cp "$edata" "$C/input/edata.nc"; [ -n "$riv" ] && cp "$riv" "$C/input/river.nc"
+ local K="${KEEP:-}"; [ -z "$K" ] || mkdir -p "$K"      # KEEP=folder: the finished start and edge files wait there, so a job that ran out of time need not make them again
+ if [ -n "$K" ] && [ -s "$K/ini.nc" ]; then cp "$K/ini.nc" "$C/input/ini.nc"; echo "start file kept from the try before"; else
  python "$P/prep/parent3d_to_nest.py" "$pg" "$cg" "$N" 5 2 300 "$C/input/x" $files --start "$first" ${ext:+--ini-only}
  mv "$C/input/x_ini.nc" "$C/input/ini.nc"
  [ -z "${INI_HOOK:-}" ] || python "$INI_HOOK" "$cg" "$C/input/ini.nc"      # changes to the start file, as for the sounds
- if [ -n "$ext" ]; then python "$P/prep/join_boundary.py" "$set_" "$C/input/bry_p.nc" $ext --days "$first" "$(python -c "print($first+$DAYS)")"; python "$P/prep/edge_levels.py" "$cg" "$C/input/bry_p.nc" "$C/input/bry.nc" "$N" 5 2 300; rm -f "$C/input/bry_p.nc"; W=25
+ [ -z "$K" ] || { cp "$C/input/ini.nc" "$K/ini.part"; mv "$K/ini.part" "$K/ini.nc"; }; fi; echo "start file done, $(date +%T)"
+ if [ -n "$ext" ]; then W=25; if [ -n "$K" ] && [ -s "$K/bry.nc" ]; then cp "$K/bry.nc" "$C/input/bry.nc"; echo "edge file kept from the try before"; else
+  python "$P/prep/join_boundary.py" "$set_" "$C/input/bry_p.nc" $ext --days "$first" "$(python -c "print($first+$DAYS)")"; python "$P/prep/edge_levels.py" "$cg" "$C/input/bry_p.nc" "$C/input/bry.nc" "$N" 5 2 300; rm -f "$C/input/bry_p.nc"
+  [ -z "$K" ] || { cp "$C/input/bry.nc" "$K/bry.part"; mv "$K/bry.part" "$K/bry.nc"; }; fi; echo "edge file done, $(date +%T)"
  else mv "$C/input/x_bry.nc" "$C/input/bry.nc"; W=0; fi
  python "$P/prep/conserve_volume.py" "$cg" "$C/input/bry.nc" --window $W
  case ",$on," in *,dye,*) python "$P/prep/add_dyes.py" --ini "$C/input/ini.nc" --bry "$C/input/bry.nc" --frc "$C/input/frc.nc" ${riv:+--river "$C/input/river.nc"} ${DYE_DEPTH:+--grid "$cg" --depth "$DYE_DEPTH"};; esac
