@@ -196,3 +196,5 @@ Edges: in the 600 m run the Gulf Stream no longer meets that of the 2 km run at 
 The open-sounds 200 m case has a damping band of 60 cells (12 km, viscosity falling from 20 m2/s to 0) along the parts of the edge that are water (`tools/sponge_file.py`). Along the Carolina side, where the sounds end at a wall, there is none.
 
 Spin-up behind the inflow edge: `sbatch -A cla342 scripts/25_inflow_spinup.sl` (600 m against 2 km), later `... 25_inflow_spinup.sl 200` (200 m against 600 m). It shows how far from the south edge the small scales reach a steady ratio to the parent. Along the shelf break the 600 m run has 81 km before the 200 m nest begins; A8 is 238 km, A6 292 km and Cape Hatteras 304 km into the nest. Until this is known, leave the first 100 to 150 km of the nest out of any result on small scales.
+
+The sounds first started with the temperature of the nearest sea water (Albemarle 18 C beside Pamlico 24 to 25 C). `bash scripts/26_sounds_temperature.sh` puts observed values into the start files of a run that is still waiting (NC200S_c, 20 May 15:00). Temperature in the sounds before that time is not usable. The paper run should have this from the start.

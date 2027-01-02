@@ -1,0 +1,14 @@
+# Temperature near the surface in Albemarle Sound and its rivers, from the Water Quality Portal (NC Division of Water Resources, 21NC03WQ). Used by tools/prep/sounds_temperature.py
+station,lon,lat,date,temperature
+D9490000 Chowan River at Edenhouse,-76.6961,36.0476,2018-05-10,20.49
+D999500C Albemarle Sound near Edenton mid channel,-76.6092,35.9900,2018-05-10,19.77
+D999500S Albemarle Sound near Edenton south shore,-76.6079,35.9479,2018-05-10,19.35
+N9700000 Albemarle Sound at Batchelor Bay,-76.6760,35.9533,2018-05-10,19.02
+M3500000 Little River at Woodville,-76.3246,36.2405,2018-05-08,17.41
+M5000000 Perquimans River at Hertford,-76.4661,36.1939,2018-05-08,20.45
+M6920000 Kendrick Creek at Mackeys,-76.6098,35.9300,2018-05-08,19.80
+M6980000 Scuppernong River near Columbia,-76.3376,35.8776,2018-05-08,20.51
+M3500000 Little River at Woodville,-76.3246,36.2405,2018-06-13,22.75
+M5000000 Perquimans River at Hertford,-76.4661,36.1939,2018-06-13,26.60
+M6920000 Kendrick Creek at Mackeys,-76.6098,35.9300,2018-06-13,24.29
+M6980000 Scuppernong River near Columbia,-76.3376,35.8776,2018-06-13,24.63
