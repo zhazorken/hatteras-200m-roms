@@ -194,3 +194,5 @@ The 600 m run is complete to 13 June: `NC600` (1 to 13 May) and `NC600_b` (13 Ma
 Edges: in the 600 m run the Gulf Stream no longer meets that of the 2 km run at the northern edge from about 31 May, and false eddies form there. Keep the 200 m run to 12 to 30 May and leave the outer 30 km out of the analysis.
 
 The open-sounds 200 m case has a damping band of 60 cells (12 km, viscosity falling from 20 m2/s to 0) along the parts of the edge that are water (`tools/sponge_file.py`). Along the Carolina side, where the sounds end at a wall, there is none.
+
+Spin-up behind the inflow edge: `sbatch -A cla342 scripts/25_inflow_spinup.sl` (600 m against 2 km), later `... 25_inflow_spinup.sl 200` (200 m against 600 m). It shows how far from the south edge the small scales reach a steady ratio to the parent. Along the shelf break the 600 m run has 81 km before the 200 m nest begins; A8 is 238 km, A6 292 km and Cape Hatteras 304 km into the nest. Until this is known, leave the first 100 to 150 km of the nest out of any result on small scales.
